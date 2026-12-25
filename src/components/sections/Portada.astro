@@ -19,6 +19,16 @@ const frases = ['la libreta.', 'el papelito.', 'de adivinar.', 'de sumar.', 'las
 ---
 
 <div class="portada">
+  <!-- Vetas de la madera del tablón. Las tramas de puntos y lápiz son para el resto. -->
+  <svg class="veta" aria-hidden="true" width="100%" height="100%">
+    <defs>
+      <pattern id="veta" width="320" height="96" patternUnits="userSpaceOnUse">
+        <path d="M0 14 C 60 2, 110 30, 170 18 S 270 4, 320 14 M0 52 C 50 62, 120 40, 180 50 S 280 66, 320 52 M0 82 C 80 74, 140 96, 210 84 S 290 74, 320 82" fill="none" stroke="#F1F1EF" stroke-opacity=".035" stroke-width="1.5" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#veta)" />
+  </svg>
+
   <div class="contenedor">
     <div class="columna reparto">
       <div class="texto">
@@ -138,6 +148,13 @@ const frases = ['la libreta.', 'el papelito.', 'de adivinar.', 'de sumar.', 'las
   .portada {
     position: relative;
     overflow: hidden;
+    background: var(--fondo);
+  }
+
+  .veta {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
   .reparto {
@@ -319,8 +336,9 @@ const frases = ['la libreta.', 'el papelito.', 'de adivinar.', 'de sumar.', 'las
       margin: 0;
     }
 
+    /* Del mismo ancho que los botones, para quedar centrada debajo. */
     .nota {
-      justify-content: flex-start;
+      max-width: 456px;
       margin-top: 24px;
       font-size: 15px;
       line-height: 23px;
@@ -358,7 +376,7 @@ const frases = ['la libreta.', 'el papelito.', 'de adivinar.', 'de sumar.', 'las
     .linea {
       display: block;
       position: relative;
-      background: var(--lapiz) var(--panel);
+      background: var(--panel);
       border-block: 1px solid var(--linea);
     }
 
