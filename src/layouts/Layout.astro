@@ -12,7 +12,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-image.png', Astro.site);
 
 import Analytics from '@vercel/analytics/astro';
-import Button from '../components/ui/Button.astro';
+import { TELEGRAM, WHATSAPP } from '../data/sitio';
 import '../styles/global.css';
 ---
 
@@ -50,524 +50,168 @@ import '../styles/global.css';
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <!-- Google Fonts: Anton (display, un solo uso por página) + Archivo (todo lo demás) -->
+    <!-- Anton (titulares de cartel), Archivo (todo lo demás) y Reenie Beanie (lo escrito en la libreta) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Reenie+Beanie&display=swap"
       rel="stylesheet"
     />
-
-    <!-- Tema: oscuro por defecto (modo apagón). El modo día sigue existiendo
-         en CSS y en la lógica de abajo, pero por ahora no tiene botón para
-         alcanzarlo, así que solo se aplicaría si ya quedó guardada una
-         preferencia 'light' de antes. Se resuelve antes del primer paint
-         para no parpadear. -->
-    <script is:inline>
-      (function () {
-        try {
-          var saved = localStorage.getItem('mipyutil-theme');
-          if (saved !== 'light') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-          }
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      })();
-    </script>
   </head>
   <body>
-    <!-- Skip link for keyboard navigation -->
-    <a href="#main-content" class="skip-link">
-      Saltar al contenido principal
-    </a>
+    <a href="#contenido" class="salto">Saltar al contenido principal</a>
 
-    <nav class="nav">
-      <div class="nav-container">
-        <a href="/" class="logo">
-          <img src="/mipyutil-mark.png" alt="" width="32" height="32" class="logo-mark" />
+    <header class="cabecera">
+      <div class="contenedor fila">
+        <a href="/" class="marca">
+          <img src="/mipyutil-mark-96.webp" alt="" width="32" height="32" />
           MiPyUtil
         </a>
-
-        <div class="nav-actions">
-          <!-- Interruptor de tema retirado por ahora (modo apagón fijo como
-               único modo accesible): botón fuera, lógica y CSS intactos en
-               el script y estilos de abajo por si se reactiva más adelante. -->
-
-          <button class="nav-toggle" aria-label="Abrir menú de navegación" aria-expanded="false">
-            <svg class="hamburger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="3" y1="12" x2="21" y2="12"></line>
-              <line x1="3" y1="6" x2="21" y2="6"></line>
-              <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <div class="nav-menu">
-          <a href="#hero">Resumen</a>
-          <a href="#ventas">Ventas</a>
-          <a href="#inventario">Inventario</a>
-          <a href="#ganancias">Ganancias</a>
-          <a href="#precios">Precios</a>
-          <Button variant="primary" type="link" href="#descarga" icon="download" class="nav-cta">
-            Descargar
-          </Button>
-        </div>
+        <nav aria-label="Secciones">
+          <a href="/#turno" class="solo-ancho">El turno</a>
+          <a href="/#precios">Precios</a>
+          <a href="/#antes" class="solo-ancho">Antes de instalar</a>
+        </nav>
       </div>
-    </nav>
+    </header>
 
-    <main id="main-content">
+    <main id="contenido">
       <slot />
     </main>
 
-    <footer class="footer">
-      <div class="footer-container">
-        <div class="footer-brand">
-          <p class="footer-logo">
-            <img src="/mipyutil-mark.png" alt="" width="26" height="26" class="footer-logo-mark" />
-            MiPyUtil
-          </p>
-          <p class="footer-tagline">Tu MiPyME, organizada.</p>
-          <p class="footer-desc">Inventario, ventas, turnos y ganancias, todo en un solo lugar.</p>
-        </div>
-
-        <div class="footer-links">
-          <a href="https://wa.me/5353770707?text=Hola,%20me%20gustar%C3%ADa%20hacer%20una%20consulta%20sobre%20MiPyUtil" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          <a href="https://t.me/MipyUtil" target="_blank" rel="noopener noreferrer">Canal de Telegram</a>
-        </div>
-
-        <p class="footer-note">
-          Aplicación en desarrollo activo. Funcionalidades mostradas según el estado actual del producto.
-        </p>
+    <footer class="pie">
+      <div class="contenedor fila">
+        <span class="marca marca--pie">
+          <img src="/mipyutil-mark-96.webp" alt="" width="24" height="24" />
+          MiPyUtil
+        </span>
+        <span class="enlaces">
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href={TELEGRAM} target="_blank" rel="noopener noreferrer">Telegram</a>
+        </span>
       </div>
     </footer>
 
-    <style>
-      /* === SKIP LINK === */
-      .skip-link {
-        position: absolute;
-        top: -40px;
-        left: 0;
-        background: var(--accent);
-        color: var(--accent-on);
-        padding: 8px 16px;
-        text-decoration: none;
-        border-radius: 0 0 var(--radius-sm) 0;
-        z-index: 1000;
-        transition: top 200ms ease;
-        font-weight: 700;
-      }
-
-      .skip-link:focus {
-        top: 0;
-      }
-
-      /* === NAV ===
-         Fondo sólido del tablón, sin blur de vidrio (ver DESIGN.md). */
-      .nav {
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-        background: var(--board);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-container {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding:
-          calc(clamp(12px, 3vw, 16px) + env(safe-area-inset-top, 0px))
-          clamp(16px, 4vw, 24px)
-          clamp(12px, 3vw, 16px);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: clamp(12px, 3vw, 24px);
-      }
-
-      .logo {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-family: var(--font-body);
-        font-size: var(--fs-title);
-        font-weight: 800;
-        color: var(--ink);
-        text-decoration: none;
-        transition: color var(--dur-routine) ease;
-      }
-
-      .logo:hover {
-        color: var(--accent);
-      }
-
-      .logo-mark {
-        width: 28px;
-        height: 28px;
-        border-radius: var(--radius-sm);
-        flex-shrink: 0;
-      }
-
-      .nav-actions {
-        display: flex;
-        align-items: center;
-        gap: var(--space-sm);
-        order: 2;
-      }
-
-      /* === THEME TOGGLE === */
-      .theme-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: transparent;
-        border: 1.5px solid var(--line-strong);
-        border-radius: var(--radius-md);
-        padding: 8px 10px;
-        min-height: 44px;
-        min-width: 44px;
-        color: var(--ink);
-        font-family: var(--font-body);
-        font-size: var(--fs-label);
-        font-weight: 700;
-        cursor: pointer;
-        transition: border-color var(--dur-routine) ease, color var(--dur-routine) ease;
-      }
-
-      .theme-toggle:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
-
-      .theme-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-
-      .theme-icon {
-        width: 18px;
-        height: 18px;
-        flex-shrink: 0;
-      }
-
-      .theme-icon--moon {
-        display: none;
-      }
-
-      :global([data-theme='dark']) .theme-icon--sun {
-        display: none;
-      }
-
-      :global([data-theme='dark']) .theme-icon--moon {
-        display: block;
-      }
-
-      .theme-label {
-        white-space: nowrap;
-      }
-
-      @media (max-width: 26.5rem) {
-        .theme-label {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0 0 0 0);
-          white-space: nowrap;
-          border: 0;
-        }
-      }
-
-      .nav-toggle {
-        display: block;
-        background: none;
-        border: none;
-        cursor: pointer;
-        min-width: 44px;
-        min-height: 44px;
-        padding: 10px;
-        color: var(--ink);
-        transition: color var(--dur-routine) ease;
-      }
-
-      .nav-toggle:hover {
-        color: var(--accent);
-      }
-
-      .hamburger {
-        width: 24px;
-        height: 24px;
-      }
-
-      .nav-menu {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: var(--board);
-        border-bottom: 1px solid var(--line);
-        box-shadow: var(--shadow-soft);
-        padding: 24px;
-        max-height: calc(100vh - 24px);
-        max-height: calc(100dvh - 24px);
-        overflow-y: auto;
-        transform: translateY(-100%);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: transform var(--dur-routine) var(--ease-out-expo),
-                    opacity var(--dur-routine) ease,
-                    visibility var(--dur-routine);
-        z-index: 999;
-        order: 3;
-      }
-
-      .nav-menu.open {
-        transform: translateY(0);
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-      }
-
-      .nav-menu a {
-        font-size: clamp(var(--fs-small), 2.5vw, var(--fs-body));
-        font-weight: 600;
-        color: var(--ink);
-        text-decoration: none;
-        padding: 10px 8px;
-        border-radius: var(--radius-sm);
-      }
-
-      .nav-menu a:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
-
-      .nav-menu a:hover {
-        color: var(--accent);
-      }
-
-      /* === NAV CTA ===
-         Usa el componente Button compartido (ver Button.astro); estas reglas
-         solo recortan el padding pensado para un CTA de página completa al
-         tamaño que cabe en una barra fija, y fijan el color de texto porque
-         ".nav-menu a" (más abajo) le gana en especificidad al estado hover. */
-      .nav-menu .nav-cta {
-        color: var(--accent-on) !important;
-        margin-top: 4px;
-      }
-
-      /* El menú horizontal (logo + 5 enlaces + botón) necesita unos 930 px. Con el corte
-         anterior, en 48rem (768 px), se salía de la pantalla hasta 114 px en tablets en
-         vertical; entre 768 y 1023 px se sigue usando el menú desplegable. */
-      @media (min-width: 64rem) {
-        .nav-toggle {
-          display: none;
-        }
-
-        .nav-menu {
-          display: flex;
-          position: static;
-          flex-direction: row;
-          align-items: center;
-          gap: clamp(18px, 3vw, 28px);
-          background: transparent;
-          box-shadow: none;
-          border: none;
-          padding: 0;
-          transform: none;
-          opacity: 1;
-          visibility: visible;
-          pointer-events: auto;
-          max-height: none;
-          overflow-y: visible;
-          order: unset;
-        }
-
-        .nav-menu a {
-          padding: 6px 2px;
-        }
-
-        .nav-menu .nav-cta {
-          padding: 9px 16px;
-          margin-top: 0;
-        }
-
-        .nav-menu .nav-cta :global(.btn-icon) {
-          width: 16px;
-          height: 16px;
-        }
-
-        .nav-actions {
-          order: unset;
-        }
-      }
-
-      /* === FOOTER === */
-      .footer {
-        background: var(--board-panel);
-        color: var(--ink);
-        padding: 64px 0 calc(32px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid var(--line-strong);
-      }
-
-      .footer-container {
-        max-width: 1120px;
-        margin: 0 auto;
-        padding: 0 clamp(16px, 4vw, 24px);
-        text-align: center;
-      }
-
-      .footer-logo {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-family: var(--font-body);
-        font-size: var(--fs-title);
-        font-weight: 800;
-        color: var(--ink);
-        margin-bottom: 8px;
-      }
-
-      .footer-logo-mark {
-        width: 26px;
-        height: 26px;
-        border-radius: var(--radius-sm);
-        flex-shrink: 0;
-      }
-
-      /* Un paso por debajo del wordmark a propósito: antes compartían
-         tamaño y el eslogan competía con "MiPyUtil" por ser lo primero
-         que se lee. */
-      .footer-tagline {
-        font-size: var(--fs-body);
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 4px;
-        max-width: none;
-      }
-
-      .footer-desc {
-        font-size: var(--fs-small);
-        color: var(--ink-muted);
-        margin-bottom: 32px;
-        max-width: none;
-      }
-
-      .footer-links {
-        display: flex;
-        justify-content: center;
-        gap: 24px;
-        margin-bottom: 32px;
-        flex-wrap: wrap;
-      }
-
-      .footer-links a {
-        color: var(--ink);
-        font-weight: 700;
-        padding: 12px 10px;
-        margin: -12px -10px;
-        border-bottom: 2px solid transparent;
-      }
-
-      .footer-links a:hover {
-        color: var(--accent);
-        border-bottom-color: var(--accent);
-      }
-
-      .footer-note {
-        font-size: var(--fs-small);
-        color: var(--ink-muted);
-        max-width: 60ch;
-        margin: 0 auto;
-      }
-    </style>
-
-    <script>
-      // Nav toggle para mobile
-      const navToggle = document.querySelector('.nav-toggle') as HTMLButtonElement;
-      const navMenu = document.querySelector('.nav-menu') as HTMLDivElement;
-
-      if (navToggle && navMenu) {
-        navToggle.addEventListener('click', () => {
-          const isOpen = navMenu.classList.contains('open');
-          navMenu.classList.toggle('open');
-          navToggle.setAttribute('aria-expanded', (!isOpen).toString());
-
-          if (!isOpen) {
-            document.body.style.overflow = 'hidden';
-          } else {
-            document.body.style.overflow = '';
-          }
-        });
-
-        document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not(.skip-link)').forEach((link) => {
-          link.addEventListener('click', (e) => {
-            const href = link.getAttribute('href');
-            const isAnchor = href?.startsWith('#');
-
-            navMenu.classList.remove('open');
-            navToggle.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-
-            if (isAnchor) {
-              const targetId = href && href.length > 1 ? href.slice(1) : null;
-              const targetEl = targetId ? document.getElementById(targetId) : null;
-
-              if (targetEl) {
-                e.preventDefault();
-                const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                requestAnimationFrame(() => {
-                  targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-                });
-              }
-            }
-          });
-        });
-
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && navMenu.classList.contains('open')) {
-            navMenu.classList.remove('open');
-            navToggle.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-            navToggle.focus();
-          }
-        });
-      }
-
-      // Interruptor de tema: sol / apagón. Claro por defecto, se activa a mano,
-      // persiste en localStorage. Ver DESIGN.md, componente Theme Toggle.
-      const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;
-
-      if (themeToggle) {
-        const applyLabel = () => {
-          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-          themeToggle.setAttribute('aria-pressed', String(isDark));
-          themeToggle.setAttribute('aria-label', isDark ? 'Cambiar a modo día' : 'Cambiar a modo apagón');
-          const label = themeToggle.querySelector('.theme-label');
-          if (label) label.textContent = isDark ? 'Modo apagón' : 'Modo día';
-        };
-
-        applyLabel();
-
-        themeToggle.addEventListener('click', () => {
-          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-          if (isDark) {
-            document.documentElement.removeAttribute('data-theme');
-            try { localStorage.setItem('mipyutil-theme', 'light'); } catch (e) {}
-          } else {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            try { localStorage.setItem('mipyutil-theme', 'dark'); } catch (e) {}
-          }
-          applyLabel();
-        });
-      }
-    </script>
     <Analytics />
   </body>
 </html>
+
+<style>
+  .salto {
+    position: absolute;
+    top: -60px;
+    left: 0;
+    z-index: 20;
+    padding: 10px 16px;
+    background: var(--acento);
+    color: var(--fondo);
+    font-weight: 700;
+    border-radius: 0 0 4px 0;
+  }
+
+  .salto:focus {
+    top: 0;
+  }
+
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--fondo);
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cabecera .fila {
+    min-height: 60px;
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .marca img {
+    border-radius: 6px;
+  }
+
+  nav {
+    display: flex;
+    gap: 34px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 56px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  nav a.solo-ancho {
+    display: none;
+  }
+
+  .pie {
+    padding: 14px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--linea);
+  }
+
+  .marca--pie {
+    gap: 8px;
+    font-size: 15px;
+  }
+
+  .marca--pie img {
+    border-radius: 4px;
+  }
+
+  .enlaces {
+    display: flex;
+    gap: 18px;
+    font-size: 14px;
+  }
+
+  .enlaces a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (min-width: 48rem) {
+    nav a.solo-ancho {
+      display: flex;
+    }
+
+    .cabecera .fila {
+      min-height: 76px;
+    }
+
+    .marca {
+      font-size: 21px;
+    }
+
+    .marca--pie {
+      font-size: 15px;
+    }
+
+    nav a {
+      font-size: 16px;
+    }
+  }
+</style>

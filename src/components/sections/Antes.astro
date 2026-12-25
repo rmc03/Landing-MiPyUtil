@@ -1,0 +1,130 @@
+---
+import Icono from '../Icono.astro';
+import { WHATSAPP } from '../../data/sitio';
+
+const avisos = [
+  { titulo: 'No está en Play Store.', texto: 'Bajas el archivo APK y lo abres.' },
+  { titulo: 'Android te pedirá permiso.', texto: 'Es para instalar desde tu navegador.' },
+  { titulo: 'Te registras con internet.', texto: 'Después vendes sin él.' },
+  { titulo: '¿Alguien cerca la tiene?', texto: 'Pídesela por Zapya.' }
+];
+---
+
+<section id="antes" class="antes">
+  <div class="contenedor">
+    <div class="columna caja">
+      <h2 class="titulo">Antes de instalarla</h2>
+      <ul>
+        {avisos.map((a) => (
+          <li><b>{a.titulo}</b><span>{a.texto}</span></li>
+        ))}
+      </ul>
+      <div class="acciones">
+        <button type="button" class="boton guardar">
+          <Icono nombre="compartir" tam={19} grosor={2.3} color="var(--acento)" />
+          <span class="guardar__texto" aria-live="polite">Guardar para después</span>
+        </button>
+        <a class="enlace" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Pregúntanos por WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Compartir (o copiar) la dirección para descargar con calma o pasarla a otro.
+  const boton = document.querySelector<HTMLButtonElement>('.guardar');
+  const texto = boton?.querySelector<HTMLElement>('.guardar__texto');
+  const URL_SITIO = 'https://mipyutil.vercel.app';
+
+  boton?.addEventListener('click', async () => {
+    if (!texto) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'MiPyUtil', url: URL_SITIO });
+        texto.textContent = 'Enlace compartido';
+      } else {
+        await navigator.clipboard.writeText(URL_SITIO);
+        texto.textContent = 'Enlace copiado';
+      }
+    } catch (error) {
+      // Si la persona cierra el menú de compartir no hay nada que avisar.
+      if ((error as DOMException)?.name !== 'AbortError') texto.textContent = 'mipyutil.vercel.app';
+    }
+  });
+</script>
+
+<style>
+  .antes {
+    padding: 44px 0 48px;
+    border-top: 1px solid var(--linea);
+  }
+
+  ul {
+    margin-top: 18px;
+    list-style: none;
+  }
+
+  li {
+    padding: 13px 0;
+    border-top: 1px solid var(--linea);
+    font-size: 15.5px;
+    line-height: 23px;
+  }
+
+  li b {
+    display: block;
+  }
+
+  li span {
+    color: var(--tenue);
+  }
+
+  .acciones {
+    margin-top: 10px;
+  }
+
+  .guardar {
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .acciones .enlace {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  @media (min-width: 48rem) {
+    .antes {
+      padding: 80px 0;
+    }
+
+    .caja {
+      max-width: 880px;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 40px;
+    }
+
+    .acciones {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-top: 18px;
+    }
+
+    .guardar {
+      width: auto;
+      min-width: 280px;
+    }
+
+    .acciones .enlace {
+      width: auto;
+      margin-top: 0;
+    }
+  }
+</style>

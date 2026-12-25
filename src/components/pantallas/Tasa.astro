@@ -1,0 +1,77 @@
+---
+import Telefono from '../Telefono.astro';
+import Tornillos from '../Tornillos.astro';
+import Icono from '../Icono.astro';
+
+const precios = [
+  ['Aceite 1 L', '$2,500', '$2,750'],
+  ['Café 250 g', '$1,800', '$1,980'],
+  ['Jabón de baño', '$400', '$440'],
+  ['Detergente 500 g', '$900', '$990'],
+  ['Puré de tomate', '$700', '$770']
+];
+---
+
+<Telefono hora="4:20" etiqueta="Revisar precios: la tasa subió un 10 por ciento. Aceite de 2,500 a 2,750, café de 1,800 a 1,980.">
+  <div class="tel__fija">
+    <div class="tel__cabecera"><Icono nombre="atras" />Revisar precios</div>
+    <div class="tel__caja">
+      <Tornillos />
+      <p class="titular">Tu tasa subió un 10 %</p>
+      <p class="ayuda">Los precios van en dólares. Se cobra en pesos.</p>
+    </div>
+    <div class="cuerpo">
+      {precios.map(([que, antes, ahora]) => (
+        <div class="tel__linea precio">
+          <span>{que}</span>
+          <span class="cambio"><s>{antes}</s><b>{ahora}</b></span>
+        </div>
+      ))}
+      <div class="tel__boton tel__boton--acento aplicar"><Icono nombre="visto" tam={15} grosor={2.6} />Cambiar 5 precios</div>
+    </div>
+  </div>
+</Telefono>
+
+<style>
+  .titular {
+    font-size: 19px;
+    line-height: 24px;
+    font-weight: 800;
+  }
+
+  .ayuda {
+    margin-top: 3px;
+    color: var(--tenue);
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .cuerpo {
+    padding: 6px 11px 0;
+  }
+
+  .precio {
+    padding: 11px 0;
+  }
+
+  .cambio {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .cambio s {
+    color: var(--tenue);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .cambio b {
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .aplicar {
+    margin-top: 16px;
+  }
+</style>

@@ -1,0 +1,254 @@
+---
+import Papel from '../Papel.astro';
+import Trazo from '../Trazo.astro';
+import CuadreQR from '../pantallas/CuadreQR.astro';
+import Confirmar from '../pantallas/Confirmar.astro';
+---
+
+<section id="turno" class="turno">
+  <div class="contenedor">
+    <div class="columna reparto">
+      <div class="relato">
+        <div class="hoja">
+          <Papel ancho={324} giro={2}>
+            <div class="renglon">¿cuánto vendió Yeni hoy?</div>
+            <div class="renglon">la caja <Trazo tipo="subrayado">no da</Trazo>, otra vez</div>
+          </Papel>
+        </div>
+        <h2 class="titulo">El turno llega cuadrado, aunque no estés.</h2>
+        <!-- En pantallas anchas la lista va arriba, en una línea (ver Portada). -->
+        <p class="bajada resumen">
+          Yeni vende y cobra desde su teléfono, aunque se vaya la luz. Al cerrar te manda el cuadre:
+          tú lo revisas, lo apruebas y su pago queda anotado.
+        </p>
+        <ol class="dia">
+          <li><time>8:00</time><span><b>Yeni abre su turno</b> y cuenta la caja.</span></li>
+          <li><time>11:30</time><span><b>Vende y cobra.</b> La app calcula el cambio.</span></li>
+          <li class="apagon"><time>2:15</time><span><b>Se fue la luz.</b> Sigue vendiendo: todo queda guardado en su teléfono.</span></li>
+          <li><time>6:00</time><span><b>Te manda el cuadre.</b> Por internet. Sin internet, te muestra un QR.</span></li>
+          <li><time>6:05</time><span><b>Lo revisas y apruebas.</b> Su pago queda anotado.</span></li>
+        </ol>
+      </div>
+
+      <div class="telefonos">
+        <figure class="de-yeni">
+          <CuadreQR />
+          <figcaption>El de Yeni, sin señal</figcaption>
+          <svg aria-hidden="true" viewBox="0 0 60 40" width="52" height="35"><path d="M54 4 C 50 22, 34 30, 8 28 M17 20 L 7 28 L 18 35" /></svg>
+        </figure>
+        <figure class="tuyo">
+          <figcaption>El tuyo, donde estés</figcaption>
+          <svg aria-hidden="true" viewBox="0 0 60 40" width="52" height="35"><path d="M6 4 C 8 24, 24 32, 50 28 M40 21 L 51 28 L 41 36" /></svg>
+          <Confirmar />
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .turno {
+    overflow: hidden;
+    padding: 40px 0 44px;
+    background: var(--panel);
+    border-block: 1px solid var(--linea);
+  }
+
+  .hoja {
+    padding-left: 6px;
+  }
+
+  .titulo {
+    margin-top: 28px;
+  }
+
+  .resumen {
+    display: none;
+  }
+
+  .dia {
+    margin-top: 20px;
+    overflow: hidden;
+    list-style: none;
+    background: var(--placa);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .dia li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 13px 18px;
+    border-top: 1px solid var(--linea);
+  }
+
+  .dia li:first-child {
+    border-top: 0;
+  }
+
+  .dia time {
+    font-size: 15px;
+    line-height: 23px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .dia span {
+    color: var(--tenue);
+    font-size: 15.5px;
+    line-height: 23px;
+  }
+
+  .dia b {
+    color: var(--tinta);
+  }
+
+  .dia .apagon {
+    background: var(--aviso-fondo);
+  }
+
+  .dia .apagon time {
+    color: var(--aviso);
+  }
+
+  .dia .apagon span {
+    color: var(--tinta);
+  }
+
+  .telefonos {
+    margin-top: 30px;
+  }
+
+  figure {
+    position: relative;
+    display: flex;
+  }
+
+  .tuyo {
+    justify-content: flex-end;
+    margin-top: -20px;
+  }
+
+  figcaption {
+    position: absolute;
+    color: var(--tenue);
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 700;
+  }
+
+  figure > svg {
+    position: absolute;
+    fill: none;
+    stroke: var(--tenue);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .de-yeni figcaption {
+    right: 0;
+    top: 96px;
+    width: 104px;
+  }
+
+  .de-yeni > svg {
+    right: 58px;
+    top: 142px;
+  }
+
+  .tuyo figcaption {
+    left: 0;
+    top: 128px;
+    width: 88px;
+    text-align: right;
+  }
+
+  .tuyo > svg {
+    left: 52px;
+    top: 176px;
+  }
+
+  /* Muy estrecho: las notas a mano no caben al lado del teléfono. */
+  @media (max-width: 22rem) {
+    figcaption,
+    figure > svg {
+      display: none;
+    }
+
+    figure {
+      justify-content: center;
+    }
+
+    .tuyo {
+      margin-top: 16px;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .turno {
+      padding: 72px 0;
+    }
+
+    .telefonos {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-top: 40px;
+    }
+
+    figure {
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tuyo {
+      margin-top: 48px;
+    }
+
+    figure > svg {
+      display: none;
+    }
+
+    figure figcaption,
+    .de-yeni figcaption,
+    .tuyo figcaption {
+      position: static;
+      order: 2;
+      width: auto;
+      text-align: center;
+    }
+  }
+
+  @media (min-width: 68.75rem) {
+    .reparto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 556px;
+      gap: 48px;
+      align-items: center;
+      max-width: none;
+    }
+
+    .relato {
+      max-width: 480px;
+    }
+
+    .resumen {
+      display: block;
+    }
+
+    .dia {
+      display: none;
+    }
+
+    .telefonos {
+      margin-top: 0;
+    }
+  }
+</style>

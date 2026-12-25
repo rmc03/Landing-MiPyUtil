@@ -1,331 +1,315 @@
 /* === TOKENS ===
-   El Tablón Curtido: claro por defecto (tablón pintado, curtido por el sol),
-   oscuro activado a mano (el mismo tablón durante un apagón). Ver DESIGN.md. */
+   «La libreta»: el tablón oscuro de la app (mismos colores y letras) y, encima,
+   el papel rayado de la libreta que el dueño quiere dejar. La página es solo
+   oscura, como la app. */
 :root {
-  /* Tema claro (por defecto) */
-  --board: #E7DFC9;
-  --board-panel: #DAD0B4;
-  --plate: #F2ECDC;
-  --ink: #262019;
-  --ink-muted: #57503F;
-  --line: rgba(38, 32, 25, 0.16);
-  --line-strong: rgba(38, 32, 25, 0.30);
-  --accent: #B4472A;
-  --accent-deep: #8F3820;
-  --accent-on: #FFFFFF;
-  --success: #6B4A10;
-  --shadow-rgb: 38, 32, 25;
-  --stamp-color: var(--ink);
-  --screw: #8B8578;
+  --fondo: #121210;
+  --panel: #1A1712;
+  --placa: #211D17;
+  --tinta: #F1F1EF;
+  --tenue: #ADADAD;
+  --linea: rgba(241, 241, 239, 0.12);
+  --linea-fuerte: rgba(241, 241, 239, 0.24);
+  --acento: #E8A33D;
+  --acento-claro: #F3BA63;
+  --exito: #F0D875;
+  --aviso: #F3A068;
+  --aviso-fondo: #3A2618;
+  --tornillo: #4A4030;
 
-  /* Tipografía */
-  --font-display: 'Anton', system-ui, sans-serif;
-  --font-body: 'Archivo', system-ui, -apple-system, sans-serif;
+  /* La libreta */
+  --papel: #F8F5EC;
+  --papel-tinta: #171717;
+  --papel-raya: #DDD6C4;
+  --papel-rojo: #B4472A;
 
-  --fs-display: clamp(2.25rem, 8vw + 0.5rem, 4.5rem);
-  --fs-headline: clamp(1.5rem, 4vw + 0.4rem, 2.25rem);
-  --fs-title: clamp(1.0625rem, 2vw + 0.4rem, 1.25rem);
-  --fs-lead: clamp(1rem, 2vw + 0.25rem, 1.125rem);
-  --fs-body: 1rem;
-  --fs-small: 0.9375rem;
-  --fs-label: 0.8125rem;
-  --fs-caption: 0.75rem;
-  --fs-stat: clamp(1.375rem, 4vw + 0.4rem, 1.75rem);
+  --letra: 'Archivo', system-ui, -apple-system, sans-serif;
+  --letra-cartel: 'Anton', Impact, system-ui, sans-serif;
+  --letra-mano: 'Reenie Beanie', cursive;
 
-  --lh-display: 1.05;
-  --lh-headline: 1.12;
-  --lh-title: 1.3;
-  --lh-lead: 1.5;
-  --lh-body: 1.6;
-
-  /* Radios: casi rectos, nunca píldora */
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-
-  /* Espaciado (conservado: ya era un ritmo sólido) */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --space-3xl: 64px;
-  --space-section-sm: clamp(48px, 10vw, 80px);
-  --space-section-lg: clamp(64px, 12vw, 120px);
-
-  /* Sombras: suave por defecto, estampado como gesto único (ver DESIGN.md) */
-  --shadow-soft: 0 2px 6px rgba(var(--shadow-rgb), 0.12), 0 8px 24px rgba(var(--shadow-rgb), 0.10);
-  --shadow-stamp: 4px 4px 0 var(--stamp-color);
-  --shadow-stamp-pressed: 2px 2px 0 var(--stamp-color);
-
-  /* Movimiento */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-feedback: 120ms;
-  --dur-routine: 250ms;
-  --dur-overlay: 400ms;
-  --dur-focal: 650ms;
+  --sello: 4px 4px 0 var(--tinta);
+  color-scheme: dark;
 }
 
-/* Tema oscuro: el apagón. Mismo tablón, misma composición, solo cambia
-   qué tan iluminado está cada elemento. Se activa a mano; nunca es la carga
-   inicial (ver DESIGN.md, "El claro es el estado por defecto"). */
-:root[data-theme='dark'] {
-  --board: #121210;
-  --board-panel: #1A1712;
-  --plate: #211D17;
-  --ink: #EDE6D8;
-  --ink-muted: #A99C82;
-  --line: rgba(237, 230, 216, 0.12);
-  --line-strong: rgba(237, 230, 216, 0.24);
-  --accent: #E8A33D;
-  --accent-deep: #F3BA63;
-  --accent-on: #121210;
-  --success: #F0D875;
-  --shadow-rgb: 0, 0, 0;
-  --stamp-color: var(--ink);
-  --screw: #4A4030;
-}
-
-/* === RESET & BASE === */
-* {
+/* === BASE === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
+  background: var(--fondo);
+}
+
+body {
+  font-family: var(--letra);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--fondo);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+a {
+  color: var(--tinta);
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  color: var(--acento-claro);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+section[id] {
+  scroll-margin-top: 60px;
+}
+
+/* === MAQUETA === */
+.contenedor {
+  width: 100%;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+
+/* Columna de lectura para móvil y tableta: en pantallas estrechas ocupa todo. */
+.columna {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .contenedor {
+    padding-inline: 24px;
+  }
+}
+
+.titulo {
+  font-size: 31px;
+  line-height: 35px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.bajada {
+  margin-top: 10px;
+  color: var(--tenue);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+@media (min-width: 48rem) {
+  .titulo {
+    font-size: 38px;
+    line-height: 43px;
+  }
+
+  .bajada {
+    font-size: 18px;
+    line-height: 28px;
+  }
+}
+
+/* === BOTONES === */
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--linea-fuerte);
+  border-radius: 4px;
+  background: var(--placa);
+  color: var(--tinta);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 200ms ease;
+}
+
+.boton:hover {
+  border-color: var(--acento);
+  color: var(--tinta);
+}
+
+.boton--primario {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--fondo);
+}
+
+.boton--primario:hover {
+  border-color: var(--acento-claro);
+  background: var(--acento-claro);
+  color: var(--fondo);
+}
+
+/* El botón principal de la página: sello estampado, como en la app. */
+.boton--sello {
+  min-height: 56px;
+  font-size: 18px;
+  gap: 10px;
+  box-shadow: var(--sello);
+}
+
+.boton--sello:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+/* Enlace de texto con área de toque cómoda. */
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+/* === TORNILLOS === */
+.tornillo {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tornillo);
+}
+
+.tornillo--si { top: 8px; left: 8px; }
+.tornillo--sd { top: 8px; right: 8px; }
+.tornillo--ii { bottom: 8px; left: 8px; }
+.tornillo--id { bottom: 8px; right: 8px; }
+
+/* === LA LIBRETA ===
+   Hoja arrancada: borde de arriba dentado, renglones cada 30 px y margen rojo. */
+.papel {
+  width: var(--ancho, 318px);
+  max-width: 100%;
+  transform: rotate(var(--giro, -3deg));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.6));
+}
+
+.papel__hoja {
+  position: relative;
+  clip-path: polygon(0% 0, 4.2% 6.5px, 8.3% 4.3px, 12.5% 5.7px, 16.7% 4.5px, 20.8% 0.6px, 25% 4.7px, 29.2% 2.6px, 33.3% 6.2px, 37.5% 1.3px, 41.7% 6.9px, 45.8% 1.2px, 50% 2.8px, 54.2% 6.3px, 58.3% 3.6px, 62.5% 4.4px, 66.7% 4.5px, 70.8% 6.6px, 75% 6.9px, 79.2% 4.4px, 83.3% 1.9px, 87.5% 4.8px, 91.7% 6.3px, 95.8% 1.3px, 100% 6.4px, 100% 100%, 0% 100%);
+  padding: 16px 0 12px;
+  background: var(--papel);
+  color: var(--papel-tinta);
+  font-family: var(--letra-mano);
+  font-size: 28px;
+  line-height: 30px;
+}
+
+.papel__hoja::after {
+  content: '';
+  position: absolute;
+  left: 30px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--papel-rojo);
+}
+
+.papel__renglones {
+  padding: 0 14px 0 40px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--papel-raya) 29px, var(--papel-raya) 30px);
+}
+
+.renglon {
+  min-height: 30px;
+}
+
+/* Trazos hechos a mano: tachón, subrayado doble y círculo. */
+.trazo {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.trazo svg {
+  position: absolute;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.trazo--tachado svg {
+  left: -3px;
+  top: 12px;
+  width: calc(100% + 6px);
+  height: 9px;
+  stroke: var(--papel-tinta);
+}
+
+.trazo--subrayado svg {
+  left: 0;
+  top: 23px;
+  width: 100%;
+  height: 9px;
+  stroke: var(--papel-rojo);
+}
+
+.trazo--circulo svg {
+  left: -15px;
+  top: -5px;
+  width: calc(100% + 30px);
+  height: 40px;
+  stroke: var(--papel-rojo);
+}
+
+/* === UTILIDADES === */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* En pantallas táctiles, ningún control por debajo de 44 px. */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  .boton {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-body {
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  color: var(--ink);
-  background: var(--board);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
-  transition: background-color var(--dur-overlay) ease, color var(--dur-overlay) ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
-  }
-}
-
-/* === TYPOGRAPHY ===
-   La Regla del Póster Único: Anton solo en el h1 del hero de cada página.
-   Todo lo demás resuelve en Archivo (ver DESIGN.md). */
-h1 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-display);
-  line-height: var(--lh-display);
-  letter-spacing: 0.002em;
-  color: var(--ink);
-  margin-bottom: var(--space-lg);
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  text-wrap: balance;
-}
-
-h2 {
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  margin-bottom: var(--space-lg);
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  text-wrap: balance;
-}
-
-h3 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--fs-title);
-  line-height: var(--lh-title);
-  color: var(--ink);
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  text-wrap: balance;
-}
-
-p {
-  max-width: 70ch;
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  text-wrap: pretty;
-}
-
-a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color var(--dur-routine) ease;
-}
-
-a:hover {
-  color: var(--accent-deep);
-}
-
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* === LAYOUT === */
-.container {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 24px);
-}
-
-section {
-  padding: clamp(40px, 10vw, 80px) 0;
-  scroll-margin-top: 70px;
-}
-
-@media (min-width: 48rem) {
-  section {
-    padding: clamp(56px, 10vw, 96px) 0;
-    scroll-margin-top: max(80px, 12vh);
-  }
-}
-
-@media (min-width: 64rem) {
-  section {
-    padding: var(--space-section-lg) 0;
-  }
-}
-
-/* === BANDA DE PANEL ===
-   Bandas que fuerzan el fondo de segundo nivel del tablón. */
-.dark-band {
-  background: var(--board-panel);
-  color: var(--ink);
-}
-
-.dark-band p {
-  line-height: 1.7;
-}
-
-/* === PLACAS (componente de firma) ===
-   La Regla de la Placa Honesta: toda cifra del negocio es contenido dl real,
-   nunca aria-hidden. Ver DESIGN.md. */
-.plate-panel {
-  position: relative;
-  background: var(--board-panel);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  padding: var(--space-md);
-  box-shadow: var(--shadow-soft);
-}
-
-.plate-panel .screw {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--screw);
-}
-
-.plate-panel .screw--tl { top: 10px; left: 10px; }
-.plate-panel .screw--tr { top: 10px; right: 10px; }
-.plate-panel .screw--bl { bottom: 10px; left: 10px; }
-.plate-panel .screw--br { bottom: 10px; right: 10px; }
-
-.plate-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin: 0;
-}
-
-.plate {
-  min-width: 0;
-  background: var(--plate);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: var(--space-sm) var(--space-md);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-sm);
-}
-
-.plate dt {
-  min-width: 0;
-  font-size: var(--fs-label);
-  font-weight: 700;
-  color: var(--ink-muted);
-  letter-spacing: 0.02em;
-}
-
-.plate dd {
-  min-width: 0;
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-stat);
-  font-weight: 800;
-  color: var(--ink);
-  text-align: right;
-  white-space: normal;
-  overflow-wrap: break-word;
-}
-
-/* Modificador para valores descriptivos (no cifras cortas): texto de cuerpo,
-   nunca --fs-stat, para que una lista de tres palabras no reviente la placa. */
-.plate--text dd {
-  font-size: var(--fs-body);
-  font-weight: 700;
-  font-variant-numeric: normal;
-}
-
-.plate--alert {
-  background: var(--accent);
-  border-color: transparent;
-}
-
-.plate--alert dt,
-.plate--alert dd {
-  color: var(--accent-on);
-}
-
-.plate--ok dd {
-  color: var(--success);
-}
-
-/* === TOUCH FEEDBACK === */
-@media (hover: none) and (pointer: coarse) {
-  .nav-menu a:active {
-    transform: scale(0.98);
-    transition: transform 100ms ease;
-  }
-
-  .faq-item .faq-question:active {
-    background: rgba(var(--shadow-rgb), 0.06);
-  }
-
-  a, button, [role="button"], input, select, textarea {
-    min-height: 44px;
-    min-width: 44px;
   }
 }

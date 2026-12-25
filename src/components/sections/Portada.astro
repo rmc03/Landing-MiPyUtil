@@ -1,0 +1,336 @@
+---
+import Icono from '../Icono.astro';
+import Papel from '../Papel.astro';
+import Trazo from '../Trazo.astro';
+import Resumen from '../pantallas/Resumen.astro';
+import { INSTALADORES, WEB_APP } from '../../data/sitio';
+
+const turno = [
+  { hora: '8:00', que: 'Abre el turno' },
+  { hora: '11:30', que: 'Vende y cobra' },
+  { hora: '2:15', que: 'Se fue la luz, sigue vendiendo', apagon: true },
+  { hora: '6:00', que: 'Manda el cuadre' },
+  { hora: '6:05', que: 'Lo apruebas' }
+];
+---
+
+<div class="portada">
+  <!-- Vetas de la madera del tablón -->
+  <svg class="veta" aria-hidden="true" width="100%" height="100%">
+    <defs>
+      <pattern id="veta" width="320" height="96" patternUnits="userSpaceOnUse">
+        <path d="M0 14 C 60 2, 110 30, 170 18 S 270 4, 320 14 M0 52 C 50 62, 120 40, 180 50 S 280 66, 320 52 M0 82 C 80 74, 140 96, 210 84 S 290 74, 320 82" fill="none" stroke="#F1F1EF" stroke-opacity=".035" stroke-width="1.5" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#veta)" />
+  </svg>
+
+  <div class="contenedor">
+    <div class="columna reparto">
+      <div class="texto">
+        <h1>
+          <span class="antes">Deja <s>la libreta.<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 8 C 16 5, 30 7, 46 5 S 74 6, 101 2" fill="none" stroke="#E8A33D" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg></s></span>
+          <br />
+          Cuadra en el teléfono.
+        </h1>
+        <p class="entrada">Tu dependiente vende en su teléfono y te manda el cuadre. Por internet, o por QR sin conexión.</p>
+        <div class="acciones">
+          <a class="boton boton--primario boton--sello descargar" href={INSTALADORES.android.url}>
+            <Icono nombre="descarga" tam={21} grosor={2.5} />Descargar
+          </a>
+          <a class="enlace probar" href={WEB_APP} target="_blank" rel="noopener noreferrer">
+            <Icono nombre="globo" tam={17} color="var(--acento)" />Probar en el navegador
+          </a>
+        </div>
+        <p class="nota">
+          Vende aunque se vaya la luz.<br />
+          {INSTALADORES.android.peso}, Android 8+, gratis hasta 50 productos.<span class="solo-ancho"> También para Windows.</span>
+        </p>
+      </div>
+
+      <div class="visual">
+        <div class="hoja">
+          <Papel ancho={318} giro={-3}>
+            <div class="renglon">Lunes 14, turno de Yeni</div>
+            <div class="renglon">efectivo ....... 18 650</div>
+            <div class="renglon">transf. ........ 3 750 (?)</div>
+            <div class="renglon">total <Trazo tipo="tachado">22 100</Trazo> <Trazo tipo="tachado">23 000</Trazo> ??</div>
+            <div class="renglon noda"><Trazo tipo="subrayado">no da!!</Trazo></div>
+            <div class="renglon">Yaima debe 1 200</div>
+            <div class="renglon">aceite <Trazo tipo="tachado">2 500</Trazo> 2 750</div>
+            <div class="renglon sangria"><Trazo tipo="circulo">¿quién cobró esto?</Trazo></div>
+            <div class="renglon">¿y cuánto me quedó?</div>
+            <div class="renglon">&nbsp;</div>
+          </Papel>
+        </div>
+        <div class="telefono">
+          <Resumen class="posar" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- En pantallas anchas, el día entero en una sola línea. -->
+  <div class="linea">
+    <div class="contenedor">
+      <ol>
+        {turno.map((t) => (
+          <li class:list={{ apagon: t.apagon }}>
+            <time>{t.hora}</time>
+            <span>{t.que}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .portada {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .veta {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .reparto {
+    position: relative;
+  }
+
+  .texto {
+    padding-top: 22px;
+  }
+
+  h1 {
+    font-family: var(--letra-cartel);
+    font-weight: 400;
+    font-size: clamp(42px, 13.4vw, 54px);
+    line-height: 1.12;
+  }
+
+  .antes {
+    color: var(--tenue);
+  }
+
+  h1 s {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  h1 s svg {
+    position: absolute;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+    left: -5px;
+    top: 50%;
+    width: calc(100% + 10px);
+    height: 12px;
+  }
+
+  .entrada {
+    margin-top: 12px;
+    color: var(--tenue);
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .acciones {
+    margin-top: 20px;
+  }
+
+  .descargar {
+    margin-right: 4px;
+  }
+
+  .probar {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .nota {
+    color: var(--tenue);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  .solo-ancho {
+    display: none;
+  }
+
+  .visual {
+    position: relative;
+    margin-top: 24px;
+    padding-bottom: 40px;
+  }
+
+  .hoja {
+    padding-left: 2px;
+  }
+
+  .telefono {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -34px;
+  }
+
+  .noda {
+    padding-left: 46%;
+  }
+
+  .sangria {
+    padding-left: 14px;
+  }
+
+  .linea {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .telefono :global(.posar) {
+      animation: posar 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes posar {
+      from {
+        transform: translateY(-14px) scale(1.02);
+      }
+    }
+  }
+
+  @media (min-width: 68.75rem) {
+    .reparto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 572px;
+      gap: 0;
+      max-width: none;
+    }
+
+    .texto {
+      padding-top: 74px;
+    }
+
+    h1 {
+      font-size: clamp(50px, 4.7vw, 60px);
+      white-space: nowrap;
+    }
+
+    .entrada {
+      max-width: 470px;
+      margin-top: 22px;
+      font-size: 20px;
+      line-height: 30px;
+    }
+
+    .acciones {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      margin-top: 34px;
+    }
+
+    .descargar {
+      width: 250px;
+      min-height: 60px;
+      margin-right: 0;
+      font-size: 19px;
+    }
+
+    .probar {
+      width: auto;
+      margin-top: 0;
+      font-size: 17px;
+    }
+
+    .nota {
+      margin-top: 24px;
+      font-size: 15px;
+      line-height: 23px;
+      text-align: left;
+    }
+
+    .solo-ancho {
+      display: inline;
+    }
+
+    .visual {
+      margin-top: 0;
+      padding: 36px 0 44px;
+    }
+
+    .hoja {
+      position: absolute;
+      left: 0;
+      top: 128px;
+      width: 300px;
+    }
+
+    .hoja :global(.papel) {
+      --ancho: 300px !important;
+      --giro: -4deg !important;
+    }
+
+    .telefono {
+      margin-top: 0;
+    }
+
+    .telefono :global(.posar) {
+      --ancho: 292px !important;
+    }
+
+    .noda {
+      padding-left: 118px;
+    }
+
+    .linea {
+      display: block;
+      position: relative;
+      background: var(--panel);
+      border-block: 1px solid var(--linea);
+    }
+
+    .linea ol {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      min-height: 96px;
+      list-style: none;
+    }
+
+    .linea li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .linea time {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .linea span {
+      color: var(--tenue);
+      font-size: 15px;
+    }
+
+    .linea .apagon time {
+      color: var(--aviso);
+    }
+
+    .linea .apagon span {
+      color: var(--tinta);
+      font-weight: 700;
+    }
+  }
+</style>

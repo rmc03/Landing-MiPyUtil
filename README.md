@@ -4,11 +4,11 @@ Sitio web para [MiPyUtil](https://t.me/MipyUtil), la app de gestión para MiPyME
 
 ## Qué es esto
 
-Landing page de producto hecha con Astro. Una sola página, sin rutas complicadas ni CMS. El diseño responde a la identidad visual de la app: un tablón de precios curtido por el sol en modo claro, el mismo tablón durante un apagón en modo oscuro.
+Landing page de producto hecha con Astro. Una sola página, sin rutas complicadas ni CMS. El diseño, «La libreta», usa los colores y letras de la app (tablón oscuro y ámbar) y parte de la libreta donde hoy se llevan las cuentas.
 
 ## Correr localmente
 
-Necesitas Node 18 o superior.
+Necesitas Node 22 o superior.
 
 ```bash
 npm install
@@ -34,47 +34,61 @@ npm run preview
 ```
 src/
 ├── components/
-│   ├── sections/      # Secciones de la landing (Hero, Precios, FAQ...)
-│   └── ui/            # Componentes reutilizables (Button, CheckList...)
+│   ├── sections/      # Una por sección de la página, en el orden de index.astro
+│   ├── pantallas/     # Las pantallas de la app que salen dentro de los teléfonos
+│   └── *.astro        # Piezas comunes: Papel, Trazo, Telefono, Fila, Icono, Tornillos
+├── data/
+│   └── sitio.ts       # WhatsApp, Telegram, enlaces y peso de los instaladores
 ├── layouts/
-│   └── Layout.astro   # Layout base con meta tags y footer
+│   └── Layout.astro   # Cabecera, pie y meta etiquetas
 ├── pages/
 │   ├── index.astro    # Página principal
 │   └── 404.astro      # Página de error
 └── styles/
-    └── global.css     # Variables CSS y estilos globales
+    ├── global.css     # Colores, letras y piezas comunes
+    └── telefono.css   # Lo que hay dentro de los teléfonos
 
 public/
-├── icon.png           # Favicon e ícono de la app
-└── mipyutil-mark.png  # Marca para el hero
+├── pagina-web/            # Muestras de las páginas web de negocios
+├── mipyutil-mark-96.webp  # Logo de cabecera y pie
+└── og-image.png           # Vista previa al compartir el enlace
 
 supabase/
 └── functions/
     └── tasa-publica/  # Copia de la Edge Function desplegada (ver "Precios y tasa de cambio")
 ```
 
-Cada sección de la landing vive en su propio componente. Para editar el contenido, abre el componente correspondiente en `src/components/sections/`.
+Los teléfonos están dibujados con HTML y CSS, sin capturas de pantalla, para que la página cargue rápido con datos móviles. Si la app cambia una pantalla, se edita su componente en `pantallas/`.
+
+Las direcciones `#precios`, `#pagina-web`, `#descarga`, `#turno` y `#antes` se enlazan desde fuera (la app usa `#precios`): no las cambies.
 
 ## Identidad visual
 
-El sistema de diseño sigue la metáfora del "tablón curtido": superficies claras y cálidas en modo claro (`#E7DFC9`), casi negro en modo oscuro (`#121210`). El acento cambia según el tema: óxido de rótulo (`#B4472A`) en claro, ámbar de indicador (`#E8A33D`) en oscuro.
+La página es solo oscura, como la app.
 
 **Tipografía:**
-- Display: [Anton](https://fonts.google.com/specimen/Anton) — solo para el h1 del hero
-- Body: [Archivo](https://fonts.google.com/specimen/Archivo) — todo lo demás, pesos 400-800
+- [Anton](https://fonts.google.com/specimen/Anton): titulares de cartel
+- [Archivo](https://fonts.google.com/specimen/Archivo): todo lo demás, pesos 400 a 800
+- [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie): solo lo escrito a mano en la libreta
 
-**Variables principales:**
+**Variables principales** (en `src/styles/global.css`):
 ```css
---accent: #B4472A;  /* óxido en claro, #E8A33D en oscuro */
---board: #E7DFC9;   /* fondo claro, #121210 en oscuro */
---ink: #262019;     /* texto claro, #EDE6D8 en oscuro */
+--fondo: #121210;
+--tinta: #F1F1EF;
+--tenue: #ADADAD;
+--acento: #E8A33D;  /* ámbar */
+--papel: #F8F5EC;   /* la libreta */
 ```
 
-Los componentes respetan `prefers-color-scheme` y `prefers-reduced-motion`. La paleta cumple WCAG AA en ambos modos.
+La página respeta `prefers-reduced-motion`.
+
+## Planes y límites
+
+Los precios y límites están en el array `planes` de `src/components/sections/Precios.astro`. Los límites tienen que coincidir con la tabla `planes` de Supabase, que es la que aplica la app.
 
 ## Precios y tasa de cambio
 
-Los planes mensuales cuestan en USD (`plans` en `src/components/sections/Precios.astro`) y se pueden pagar en CUP al cambio de elTOQUE. El plan anual sigue siendo en USD con Tarjeta Clásica.
+Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de elTOQUE. El plan anual se paga en USD con Tarjeta Clásica; su monto en CUP se muestra como referencia.
 
 La tasa sale de la función pública `tasa-publica` del proyecto MiPyUtil en Supabase. Lee la última fila de `tasas_cambio`, que `tasa-cambio` (pg_cron, cada hora) llena desde elTOQUE, y devuelve solo el dólar y su antigüedad. La landing no llama a elTOQUE ni lleva su token.
 
@@ -85,7 +99,7 @@ GET https://sqnrvtwrvgxszkxuuyjb.supabase.co/functions/v1/tasa-publica
 
 Cómo se comporta la página:
 
-- El HTML ya trae los precios en USD. Al cargar, un script consulta la tasa y añade el equivalente en CUP bajo cada precio (`USD × tasa`, sin redondear).
+- El HTML ya trae los precios en USD. Al cargar, un script consulta la tasa y añade el equivalente en CUP junto a cada precio (`USD × tasa`, sin redondear), también en el anual y en la página web.
 - Una línea junto al selector mensual/anual muestra la tasa y la hora de Cuba de la última actualización, y los botones de WhatsApp incluyen los precios y la tasa que vio el visitante.
 - Cada plan muestra dos filas de precio (1.er mes y luego cada mes) con el USD a la izquierda y el CUP a la derecha. Mensual y anual viven los dos en el HTML y el selector solo cambia `data-billing` en la sección.
 - Si la consulta falla, tarda más de 4 s o la tasa tiene más de `HORAS_TASA_VIEJA` horas (24, en `Precios.astro`), los montos en CUP desaparecen y se manda a WhatsApp.
@@ -100,9 +114,9 @@ El sitio usa estos enlaces de contacto:
 - WhatsApp: [+53 5377 0707](https://wa.me/5353770707)
 - Telegram: [@MipyUtil](https://t.me/MipyUtil)
 
-Si necesitas cambiarlos, busca `WHATSAPP_NUMBER` en `src/components/sections/Precios.astro` y los enlaces directos en `src/layouts/Layout.astro`.
+Si necesitas cambiarlos, están en `src/data/sitio.ts`.
 
 ## Stack
 
-- [Astro](https://astro.build) 5.0 — Generador de sitios estáticos
+- [Astro](https://astro.build) 7 — Generador de sitios estáticos
 - TypeScript — Tipado en componentes

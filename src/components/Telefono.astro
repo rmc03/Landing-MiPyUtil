@@ -1,0 +1,27 @@
+---
+// Teléfono dibujado con HTML y CSS: sin capturas, para que la página pese poco.
+// La pantalla es decorativa; `etiqueta` la describe a quien usa lector de pantalla.
+import Icono from './Icono.astro';
+import '../styles/telefono.css';
+
+interface Props {
+  hora: string;
+  etiqueta: string;
+  ancho?: number;
+  class?: string;
+}
+
+const { hora, etiqueta, ancho = 274, class: clase } = Astro.props;
+---
+
+<div role="img" aria-label={etiqueta} class:list={['tel', clase]} style={`--ancho:${ancho}px`}>
+  <div aria-hidden="true" class="tel__pantalla">
+    <div class="tel__barra">
+      <span>{hora}</span>
+      <span class="tel__muesca"></span>
+      <span class="tel__senal"><Icono nombre="sinSenal" tam={13} /><Icono nombre="bateria" tam={15} /></span>
+    </div>
+    <slot />
+    <div class="tel__inicio"><span></span></div>
+  </div>
+</div>

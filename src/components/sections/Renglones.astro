@@ -1,0 +1,157 @@
+---
+import Papel from '../Papel.astro';
+import Trazo from '../Trazo.astro';
+import Icono from '../Icono.astro';
+import Cobrar from '../pantallas/Cobrar.astro';
+import Tasa from '../pantallas/Tasa.astro';
+import Fiado from '../pantallas/Fiado.astro';
+import Semana from '../pantallas/Semana.astro';
+
+const casos = [
+  { id: 'sms', renglon: 'dice que transfirió 800...', respuesta: 'Pega el SMS y la app compara tarjeta e importe. Si no coincide, avisa en naranja. Tú decides.', Pantalla: Cobrar },
+  { id: 'dolar', renglon: 'aceite: ¿2 500 o 2 750?', respuesta: 'Fijas tu tasa y revisas todos los precios juntos. El cliente sigue pagando en pesos.', Pantalla: Tasa },
+  { id: 'fiado', renglon: '¿cuánto me debe Yaima?', respuesta: 'Lo que se llevó, lo que pagó y lo que debe. Y le recuerdas por WhatsApp.', Pantalla: Fiado },
+  { id: 'semana', renglon: 'la semana... ¿gané algo?', respuesta: 'A lo que vendiste le resta el costo de la mercancía y el pago a tu equipo.', Pantalla: Semana }
+];
+---
+
+<section class="renglones">
+  <div class="contenedor">
+    <div class="columna reparto">
+      <div class="preguntas">
+        <h2 class="titulo">«Ya te transferí», el dólar y el fiado.</h2>
+        <p class="bajada">Toca un renglón y mira cómo se resuelve.</p>
+
+        <div class="hoja">
+          <Papel ancho={420} giro={-1}>
+            {casos.map((c, i) => (
+              <button type="button" class="caso" data-caso={c.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`caso-${c.id}`}>
+                <span class="caso__texto"><Trazo tipo="circulo">{c.renglon}</Trazo></span>
+                <span class="caso__flecha"><Icono nombre="abajo" tam={20} grosor={2.4} /></span>
+              </button>
+            ))}
+          </Papel>
+        </div>
+
+        <div class="respuestas" aria-live="polite">
+          {casos.map((c, i) => (
+            <p data-respuesta={c.id} hidden={i !== 0}>{c.respuesta}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="pantallas">
+        {casos.map(({ id, Pantalla }, i) => (
+          <div class="pantalla" id={`caso-${id}`} data-pantalla={id} hidden={i !== 0}>
+            <Pantalla />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const botones = Array.from(document.querySelectorAll<HTMLButtonElement>('.caso'));
+  const partes = Array.from(document.querySelectorAll<HTMLElement>('[data-respuesta], [data-pantalla]'));
+
+  botones.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const elegido = boton.dataset.caso;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      partes.forEach((parte) => {
+        parte.hidden = (parte.dataset.respuesta ?? parte.dataset.pantalla) !== elegido;
+      });
+    });
+  });
+</script>
+
+<style>
+  .renglones {
+    overflow: hidden;
+    padding: 44px 0 48px;
+  }
+
+  .hoja {
+    margin-top: 18px;
+  }
+
+  .hoja :global(.papel) {
+    width: min(100%, var(--ancho));
+  }
+
+  .hoja :global(.papel__hoja) {
+    padding: 12px 0 16px;
+  }
+
+  .caso {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 60px;
+    padding: 30px 0 0;
+    border: 0;
+    background: transparent;
+    color: var(--papel-tinta);
+    font-family: var(--letra-mano);
+    font-size: clamp(24px, 7.2vw, 29px);
+    line-height: 30px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .caso__flecha {
+    display: flex;
+    align-items: center;
+    height: 30px;
+  }
+
+  /* El círculo rojo marca el renglón elegido. */
+  .caso :global(.trazo--circulo svg) {
+    display: none;
+  }
+
+  .caso[aria-pressed='true'] :global(.trazo--circulo svg) {
+    display: block;
+  }
+
+  .respuestas {
+    min-height: 75px;
+    padding-top: 24px;
+    font-size: 17px;
+    line-height: 25px;
+    font-weight: 700;
+  }
+
+  .pantalla {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .pantalla[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .renglones {
+      padding: 80px 0;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .reparto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: center;
+      max-width: 960px;
+    }
+
+    .pantalla {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+// Renglón de cuenta: signo, concepto, puntos y monto, como en la app.
+interface Props {
+  signo?: string;
+  concepto: string;
+  monto: string;
+  total?: boolean;
+  exito?: boolean;
+}
+
+const { signo = '', concepto, monto, total = false, exito = false } = Astro.props;
+---
+
+<div class:list={['cf', { 'cf--total': total, 'cf--exito': exito }]}>
+  <span class="cf__signo">{signo}</span>
+  <span class="cf__concepto">{concepto}</span>
+  <span class="cf__puntos"></span>
+  <span class="cf__monto">{monto}</span>
+</div>

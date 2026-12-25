@@ -1,0 +1,94 @@
+---
+import Telefono from '../Telefono.astro';
+import Tornillos from '../Tornillos.astro';
+import Fila from '../Fila.astro';
+import Icono from '../Icono.astro';
+
+interface Props {
+  class?: string;
+}
+---
+
+<Telefono
+  hora="7:40"
+  ancho={280}
+  class={Astro.props.class}
+  etiqueta="Pantalla de Resumen de MiPyUtil. Vendiste hoy 22,400 pesos en 42 ventas. Efectivo 18,650 y transferencia 3,750. Te quedan 7,428."
+>
+  <div class="tel__pestanas"><span class="activa">Hoy</span><span>Semana</span><span>Mes</span></div>
+  <div class="tel__caja">
+    <Tornillos />
+    <div class="tel__encabezado"><span class="tel__mayus">VENDISTE HOY</span><span>42 ventas</span></div>
+    <div class="tel__grande"><b>$22,400</b><span class="tel__mayus">CUP</span></div>
+    <div class="tel__rotulo">CÓMO ENTRÓ</div>
+    <Fila concepto="Efectivo" monto="$18,650" />
+    <Fila concepto="Transferencia" monto="$3,750" />
+    <div class="tel__rotulo">LA CUENTA</div>
+    <Fila concepto="Vendiste" monto="$22,400" />
+    <Fila signo="−" concepto="Lo que costó" monto="$13,180" />
+    <Fila signo="−" concepto="Pagos al equipo" monto="$1,792" />
+    <div class="tel__doble"></div>
+    <Fila signo="=" concepto="Te quedan" monto="$7,428" total exito />
+  </div>
+  <div class="aviso">
+    <Icono nombre="alerta" color="var(--aviso)" />
+    <span class="tel__nota"><b>Queda poco aceite</b><span>Aceite 1 L: quedan 2</span></span>
+  </div>
+  <!-- Solo en pantallas anchas, donde el teléfono de la portada es más alto. -->
+  <div class="equipo">
+    <div class="tel__rotulo">VENDIENDO AHORA</div>
+    <div class="persona">
+      <span class="persona__letra">Y</span>
+      <span class="tel__nota"><b>Yeni</b><span>Primera venta 8:14 AM</span></span>
+      <b>$22,400</b>
+    </div>
+  </div>
+</Telefono>
+
+<style>
+  .aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 9px 8px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--linea);
+    border-radius: 3px;
+    background: var(--placa);
+  }
+
+  .equipo {
+    display: none;
+    padding: 4px 10px 0;
+  }
+
+  .persona {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 2px;
+    font-size: 13px;
+  }
+
+  .persona .tel__nota {
+    flex: 1;
+  }
+
+  .persona__letra {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #3A2E18;
+    color: var(--acento);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  @media (min-width: 68.75rem) {
+    .equipo {
+      display: block;
+    }
+  }
+</style>

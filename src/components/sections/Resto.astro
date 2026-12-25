@@ -1,0 +1,95 @@
+---
+import Icono from '../Icono.astro';
+import Tornillos from '../Tornillos.astro';
+
+const cosas = [
+  'Inventario con foto, color o talla',
+  'Venta por libra, kilo, litro o metro',
+  'Paquetes, como el cartón de 30 huevos',
+  'Aviso cuando queda poco',
+  'Entradas con su costo, merma y conteo',
+  'Mesas con la cuenta abierta',
+  'Cuánto tiene que haber en la caja',
+  'Gastos: local, corriente, ONAT',
+  'PDF y Excel para tu contador'
+];
+---
+
+<section class="resto">
+  <div class="contenedor">
+    <div class="columna caja">
+      <Tornillos />
+      <h2 class="titulo">El resto de la libreta, también.</h2>
+      <ul>
+        {cosas.map((cosa) => (
+          <li><Icono nombre="visto" grosor={2.6} color="var(--exito)" /><span>{cosa}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .resto {
+    padding-bottom: 48px;
+  }
+
+  .caja {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .caja > :global(.tornillo) {
+    width: 7px;
+    height: 7px;
+  }
+
+  h2.titulo {
+    padding: 24px 20px 16px;
+    font-size: 26px;
+    line-height: 31px;
+  }
+
+  ul {
+    padding-bottom: 14px;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 20px;
+    border-top: 1px solid var(--linea);
+    font-size: 15.5px;
+    line-height: 22px;
+  }
+
+  @media (min-width: 48rem) {
+    .resto {
+      padding-bottom: 80px;
+    }
+
+    .caja {
+      max-width: 880px;
+    }
+
+    h2.titulo {
+      padding: 32px 28px 22px;
+      font-size: 32px;
+      line-height: 38px;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    li {
+      padding: 14px 28px;
+    }
+  }
+</style>

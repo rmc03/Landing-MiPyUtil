@@ -1,0 +1,16 @@
+---
+// Una hoja de la libreta. Cada renglón del contenido va en un `.renglon`.
+interface Props {
+  ancho?: number;
+  giro?: number;
+  class?: string;
+}
+
+const { ancho = 318, giro = -3, class: clase } = Astro.props;
+---
+
+<div class:list={['papel', clase]} style={`--ancho:${ancho}px;--giro:${giro}deg`}>
+  <div class="papel__hoja">
+    <div class="papel__renglones"><slot /></div>
+  </div>
+</div>

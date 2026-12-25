@@ -1,67 +1,59 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Button from '../components/ui/Button.astro';
+import Papel from '../components/Papel.astro';
+import Trazo from '../components/Trazo.astro';
 ---
 
-<Layout
-  title="Página no encontrada | MiPyUtil"
-  description="Esta pantalla no existe en MiPyUtil."
->
-  <section class="not-found">
-    <div class="container">
-      <svg class="not-found-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9.5 9a3 3 0 1 1 4.24 4.24L12 15" />
-        <line x1="12" y1="18" x2="12.01" y2="18" />
-        <circle cx="12" cy="12" r="10" />
-      </svg>
-      <p class="not-found-code">404</p>
+<Layout title="Página no encontrada | MiPyUtil" description="Esta pantalla no existe en MiPyUtil.">
+  <section class="perdida">
+    <div class="contenedor">
+      <div class="hoja">
+        <Papel ancho={260} giro={-2}>
+          <div class="renglon">página <Trazo tipo="tachado">que buscas</Trazo></div>
+          <div class="renglon"><Trazo tipo="subrayado">no está</Trazo></div>
+        </Papel>
+      </div>
       <h1>Esta pantalla no existe.</h1>
-      <p class="not-found-lead">
-        El enlace puede estar roto o la página se movió. Vuelve al inicio y sigue desde ahí.
-      </p>
-      <Button variant="primary" type="link" href="/">Volver al inicio</Button>
+      <p>El enlace puede estar roto o la página se movió. Vuelve al inicio y sigue desde ahí.</p>
+      <a class="boton boton--primario" href="/">Volver al inicio</a>
     </div>
   </section>
 </Layout>
 
 <style>
-  .not-found {
-    min-height: calc(100dvh - 320px);
+  .perdida {
     display: flex;
     align-items: center;
+    min-height: calc(100dvh - 140px);
+    padding: 48px 0;
+    text-align: center;
   }
 
-  .not-found .container {
-    text-align: center;
+  .contenedor {
     max-width: 480px;
   }
 
-  .not-found-icon {
-    width: 48px;
-    height: 48px;
-    color: var(--accent);
-    margin: 0 auto var(--space-lg);
+  .hoja {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 32px;
+    text-align: left;
   }
 
-  .not-found-code {
-    font-size: var(--fs-label);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: var(--space-sm);
+  h1 {
+    font-family: var(--letra-cartel);
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.15;
   }
 
-  .not-found h1 {
-    font-size: clamp(var(--fs-title), 4vw, var(--fs-headline));
-    margin-bottom: var(--space-md);
+  p {
+    margin: 12px auto 28px;
+    color: var(--tenue);
   }
 
-  .not-found-lead {
-    font-size: var(--fs-body);
-    line-height: var(--lh-lead);
-    color: var(--ink-muted);
-    max-width: 42ch;
-    margin: 0 auto var(--space-xl);
+  .boton {
+    max-width: 240px;
+    margin-inline: auto;
   }
 </style>

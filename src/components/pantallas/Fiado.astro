@@ -1,0 +1,79 @@
+---
+import Telefono from '../Telefono.astro';
+import Tornillos from '../Tornillos.astro';
+import Fila from '../Fila.astro';
+import Icono from '../Icono.astro';
+
+const historia = [
+  { dia: '8 dic', que: 'Se llevó', monto: '$850', pago: false },
+  { dia: '11 dic', que: 'Se llevó', monto: '$700', pago: false },
+  { dia: '12 dic', que: 'Pagó', monto: '$350', pago: true }
+];
+---
+
+<Telefono hora="4:20" etiqueta="Cuenta de Yaima: se llevó 1,550, pagó 350, debe 1,200.">
+  <div class="tel__fija">
+    <div class="tel__cabecera"><Icono nombre="atras" />Yaima</div>
+    <div class="tel__caja">
+      <Tornillos />
+      <p class="tel__mayus">DEBE</p>
+      <p class="deuda">$1,200</p>
+      <Fila concepto="Se llevó pendiente" monto="$1,550" />
+      <Fila signo="−" concepto="Pagó" monto="$350" />
+      <div class="tel__doble"></div>
+      <Fila signo="=" concepto="Debe" monto="$1,200" total />
+    </div>
+    <div class="cuerpo">
+      {historia.map((h) => (
+        <div class="tel__linea apunte">
+          <span class="dia">{h.dia}</span>
+          <span class="que">{h.que}</span>
+          <span class:list={{ pagado: h.pago }}>{h.monto}</span>
+        </div>
+      ))}
+      <div class="acciones">
+        <div class="tel__boton">Recordar</div>
+        <div class="tel__boton tel__boton--acento">Anotar pago</div>
+      </div>
+    </div>
+  </div>
+</Telefono>
+
+<style>
+  .deuda {
+    margin-bottom: 6px;
+    font-size: 39px;
+    line-height: 46px;
+    font-weight: 800;
+  }
+
+  .cuerpo {
+    padding: 8px 11px 0;
+  }
+
+  .apunte {
+    padding: 9px 0;
+    font-size: 12.5px;
+  }
+
+  .dia {
+    color: var(--tenue);
+    font-weight: 400;
+  }
+
+  .que {
+    flex: 1;
+    font-weight: 700;
+  }
+
+  .pagado {
+    color: var(--exito);
+  }
+
+  .acciones {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 7px;
+    margin-top: 14px;
+  }
+</style>

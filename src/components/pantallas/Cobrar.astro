@@ -1,0 +1,129 @@
+---
+import Telefono from '../Telefono.astro';
+import Icono from '../Icono.astro';
+
+const venta = [
+  { que: '2 × Refresco 350 mL', nota: '$250 c/u', monto: '$500' },
+  { que: '1 × Galletas', nota: '', monto: '$120' },
+  { que: '3 × Pan suave', nota: '$60 c/u', monto: '$180' }
+];
+---
+
+<Telefono hora="4:20" etiqueta="Cobrar 800 pesos. Aviso naranja: el importe no coincide, el pago en línea fue de 80 CUP.">
+  <div class="tel__fija">
+    <div class="tel__cabecera"><Icono nombre="atras" />Cobrar</div>
+    <div class="cuerpo">
+      {venta.map((v) => (
+        <div class="tel__linea producto">
+          <span class="tel__nota"><b>{v.que}</b>{v.nota && <span>{v.nota}</span>}</span>
+          <span>{v.monto}</span>
+        </div>
+      ))}
+      <div class="total"><span class="tel__mayus">TOTAL</span><b>$800</b></div>
+      <div class="sms">
+        <Icono nombre="mensaje" />
+        <span class="tel__nota"><b>Pago en línea recibido</b><span>Transacción 202612140007</span></span>
+      </div>
+      <div class="alarma">
+        <span class="alarma__icono"><Icono nombre="alerta" tam={17} grosor={2.4} color="var(--aviso-fondo)" /></span>
+        <span class="alarma__texto">
+          <b>El importe no coincide</b>
+          <span>El pago en línea fue de <strong>80 CUP</strong>; debe pagar <strong>$800 CUP</strong></span>
+          <small>Puedes cobrar igual: la venta queda para revisar.</small>
+        </span>
+      </div>
+      <div class="acciones">
+        <div class="tel__boton">En espera</div>
+        <div class="tel__boton">Cobrar igual · $800</div>
+      </div>
+    </div>
+  </div>
+</Telefono>
+
+<style>
+  .cuerpo {
+    padding: 0 11px;
+  }
+
+  .producto {
+    padding: 7px 0;
+  }
+
+  .producto .tel__nota {
+    font-size: 13px;
+  }
+
+  .producto .tel__nota span {
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0 7px;
+  }
+
+  .total b {
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 800;
+  }
+
+  .sms {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 3px;
+    background: var(--placa);
+  }
+
+  .alarma {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 11px;
+    border: 1.5px solid var(--aviso);
+    border-radius: 6px;
+    background: var(--aviso-fondo);
+  }
+
+  .alarma__icono {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    background: var(--aviso);
+  }
+
+  .alarma__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+    line-height: 17px;
+  }
+
+  .alarma__texto b {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .alarma__texto small {
+    color: var(--tenue);
+    font-size: 11px;
+    line-height: 15px;
+  }
+
+  .acciones {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 7px;
+    margin-top: 9px;
+  }
+</style>

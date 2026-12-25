@@ -1,0 +1,25 @@
+---
+import Telefono from '../Telefono.astro';
+import Tornillos from '../Tornillos.astro';
+import Fila from '../Fila.astro';
+---
+
+<Telefono hora="4:20" etiqueta="Resumen de la semana: vendiste 131,600, te quedan 41,672.">
+  <div class="tel__fija">
+    <div class="tel__pestanas"><span>Hoy</span><span class="activa">Semana</span><span>Mes</span></div>
+    <div class="tel__caja">
+      <Tornillos />
+      <div class="tel__encabezado"><span class="tel__mayus">VENDISTE ESTA SEMANA</span><span>236 ventas</span></div>
+      <div class="tel__grande"><b>$131,600</b><span class="tel__mayus">CUP</span></div>
+      <div class="tel__rotulo">CÓMO ENTRÓ</div>
+      <Fila concepto="Efectivo" monto="$104,900" />
+      <Fila concepto="Transferencia" monto="$26,700" />
+      <div class="tel__rotulo">LA CUENTA</div>
+      <Fila concepto="Vendiste" monto="$131,600" />
+      <Fila signo="−" concepto="Lo que costó" monto="$79,400" />
+      <Fila signo="−" concepto="Pagos al equipo" monto="$10,528" />
+      <div class="tel__doble"></div>
+      <Fila signo="=" concepto="Te quedan" monto="$41,672" total exito />
+    </div>
+  </div>
+</Telefono>

@@ -1,0 +1,107 @@
+---
+import Icono from '../Icono.astro';
+import Papel from '../Papel.astro';
+import Trazo from '../Trazo.astro';
+import { INSTALADORES } from '../../data/sitio';
+---
+
+<section id="descarga" class="cierre">
+  <div class="contenedor">
+    <div class="columna reparto">
+      <div class="hoja">
+        <Papel ancho={270} giro={-2.5}>
+          <div class="renglon">para mañana:</div>
+          <div class="renglon"><Trazo tipo="tachado">comprar libreta nueva</Trazo></div>
+        </Papel>
+      </div>
+      <div class="bajar">
+        <h2>Cuadra hoy sin libreta.</h2>
+        <a class="boton boton--primario boton--sello descargar" href={INSTALADORES.android.url}>
+          <Icono nombre="descarga" tam={21} grosor={2.5} />Descargar
+        </a>
+        <p class="nota">{INSTALADORES.android.peso}, Android 8 o más.</p>
+        <p class="otros">
+          <a class="enlace" href={INSTALADORES.universal.url}>APK universal, {INSTALADORES.universal.peso}</a>
+          <a class="enlace" href={INSTALADORES.windows.url}>Windows, {INSTALADORES.windows.peso}</a>
+        </p>
+        <p class="nota">¿Te sale «Error de análisis»? Usa la universal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cierre {
+    overflow: hidden;
+    padding: 40px 0;
+    background: var(--panel);
+    border-top: 1px solid var(--linea);
+  }
+
+  .hoja {
+    padding-left: 6px;
+  }
+
+  h2 {
+    margin-top: 28px;
+    font-family: var(--letra-cartel);
+    font-weight: 400;
+    font-size: 48px;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .descargar {
+    margin: 22px 4px 0 0;
+  }
+
+  .nota {
+    margin-top: 16px;
+    color: var(--tenue);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  .otros {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 22px;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .otros a {
+    font-weight: 400;
+    text-decoration: underline;
+  }
+
+  .otros + .nota {
+    margin-top: 0;
+  }
+
+  @media (min-width: 62rem) {
+    .cierre {
+      padding: 88px 0;
+    }
+
+    .reparto {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 64px;
+      align-items: center;
+      max-width: 920px;
+    }
+
+    .hoja {
+      display: flex;
+      justify-content: center;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 60px;
+    }
+  }
+</style>

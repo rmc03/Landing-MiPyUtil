@@ -1,0 +1,54 @@
+---
+import Telefono from '../Telefono.astro';
+import Fila from '../Fila.astro';
+import Icono from '../Icono.astro';
+---
+
+<Telefono hora="6:05" ancho={234} etiqueta="Tu teléfono: confirmar y pagar. Ventas del día 22,400, pago a Yeni 1,792, total neto 20,608. Botón Aprobar y pagar.">
+  <div class="cuerpo">
+    <div class="hoja">
+      <div class="marca"><Icono nombre="hecho" tam={30} color="var(--exito)" /></div>
+      <p class="pregunta">Confirmar y pagar</p>
+      <Fila concepto="Ventas del día" monto="$22,400" />
+      <Fila signo="−" concepto="Pago a Yeni" monto="$1,792" />
+      <div class="tel__doble"></div>
+      <Fila signo="=" concepto="Total neto" monto="$20,608" total />
+      <div class="tel__boton tel__boton--exito aprobar"><Icono nombre="visto" tam={15} grosor={2.6} />Aprobar y pagar</div>
+      <div class="tel__boton cancelar">Cancelar</div>
+    </div>
+  </div>
+</Telefono>
+
+<style>
+  .cuerpo {
+    padding: 2px 8px 0;
+  }
+
+  .hoja {
+    padding: 13px 11px 11px;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 6px;
+    background: var(--placa);
+  }
+
+  .marca {
+    display: flex;
+    justify-content: center;
+  }
+
+  .pregunta {
+    margin: 8px 0 10px;
+    font-size: 15px;
+    line-height: 19px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .aprobar {
+    margin-top: 12px;
+  }
+
+  .cancelar {
+    margin-top: 7px;
+  }
+</style>
