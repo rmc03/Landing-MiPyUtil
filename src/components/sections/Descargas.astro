@@ -2,6 +2,7 @@
 // Una tarjeta por equipo, las tres con el mismo peso: cabecera, botón principal
 // y, debajo, la ayuda propia de ese equipo.
 import Icono from '../Icono.astro';
+import Marca from '../Marca.astro';
 import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
 ---
 
@@ -14,7 +15,7 @@ import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
       <div class="equipos">
         <article class="equipo">
           <header>
-            <span class="icono"><Icono nombre="movil" tam={28} color="var(--fondo)" /></span>
+            <span class="icono"><Marca nombre="android" tam={32} color="var(--fondo)" /></span>
             <div>
               <h3>Android</h3>
               <p>Para la mayoría de los móviles</p>
@@ -35,7 +36,7 @@ import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
 
         <article class="equipo">
           <header>
-            <span class="icono"><Icono nombre="subir" tam={28} color="var(--fondo)" /></span>
+            <span class="icono"><Marca nombre="apple" tam={28} color="var(--fondo)" /></span>
             <div>
               <h3>iPhone</h3>
               <p>Con la Versión Web</p>
@@ -58,7 +59,7 @@ import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
 
         <article class="equipo">
           <header>
-            <span class="icono"><Icono nombre="monitor" tam={28} color="var(--fondo)" /></span>
+            <span class="icono"><Marca nombre="windows" tam={24} color="var(--fondo)" /></span>
             <div>
               <h3>Windows</h3>
               <p>Para la computadora del negocio</p>
@@ -116,7 +117,7 @@ import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
 <style>
   .descargas {
     padding: 44px 0 48px;
-    background: var(--panel);
+    background: var(--lapiz) var(--panel);
     border-top: 1px solid var(--linea);
   }
 

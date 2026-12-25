@@ -1,5 +1,6 @@
 ---
 import Icono from '../Icono.astro';
+import Marca from '../Marca.astro';
 import Papel from '../Papel.astro';
 import Trazo from '../Trazo.astro';
 import Resumen from '../pantallas/Resumen.astro';
@@ -12,24 +13,17 @@ const turno = [
   { hora: '6:00', que: 'Manda el cuadre' },
   { hora: '6:05', que: 'Lo apruebas' }
 ];
+
+// Lo que se deja atrás. La primera es la que se ve sin JavaScript.
+const frases = ['la libreta.', 'el papelito.', 'de adivinar.', 'de sumar.', 'las dudas.', 'el enredo.'];
 ---
 
 <div class="portada">
-  <!-- Vetas de la madera del tablón -->
-  <svg class="veta" aria-hidden="true" width="100%" height="100%">
-    <defs>
-      <pattern id="veta" width="320" height="96" patternUnits="userSpaceOnUse">
-        <path d="M0 14 C 60 2, 110 30, 170 18 S 270 4, 320 14 M0 52 C 50 62, 120 40, 180 50 S 280 66, 320 52 M0 82 C 80 74, 140 96, 210 84 S 290 74, 320 82" fill="none" stroke="#F1F1EF" stroke-opacity=".035" stroke-width="1.5" />
-      </pattern>
-    </defs>
-    <rect width="100%" height="100%" fill="url(#veta)" />
-  </svg>
-
   <div class="contenedor">
     <div class="columna reparto">
       <div class="texto">
         <h1>
-          <span class="antes">Deja <s>la libreta.<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 8 C 16 5, 30 7, 46 5 S 74 6, 101 2" fill="none" stroke="#E8A33D" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg></s></span>
+          <span class="antes">Deja <s data-frases={JSON.stringify(frases)}><span>{frases[0]}</span><svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 8 C 16 5, 30 7, 46 5 S 74 6, 101 2" fill="none" stroke="#E8A33D" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg></s></span>
           <br />
           Cuadra en el teléfono.
         </h1>
@@ -46,9 +40,9 @@ const turno = [
           </a>
         </div>
         <ul class="nota" aria-label="Disponible para">
-          <li><Icono nombre="movil" tam={16} color="var(--acento)" />Android</li>
-          <li><Icono nombre="subir" tam={16} color="var(--acento)" />iPhone</li>
-          <li><Icono nombre="monitor" tam={16} color="var(--acento)" />Windows</li>
+          <li><Marca nombre="android" tam={20} color="var(--acento)" />Android</li>
+          <li><Marca nombre="apple" tam={17} color="var(--acento)" />iPhone</li>
+          <li><Marca nombre="windows" tam={14} color="var(--acento)" />Windows</li>
         </ul>
       </div>
 
@@ -89,16 +83,61 @@ const turno = [
   </div>
 </div>
 
+<script>
+  // La frase tachada va cambiando: la anterior sube y se va, entra otra y se tacha.
+  const tachada = document.querySelector<HTMLElement>('h1 s[data-frases]');
+  const palabra = tachada?.querySelector('span');
+  const raya = tachada?.querySelector('svg');
+
+  if (tachada && palabra && raya) {
+    const frases: string[] = JSON.parse(tachada.dataset.frases ?? '[]');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    let actual = 0;
+    let reloj = 0;
+    let aLaVista = true;
+
+    // Para el lector de pantalla el titular no cambia.
+    tachada.closest('h1')?.setAttribute('aria-label', `Deja ${frases[0]} Cuadra en el teléfono.`);
+
+    const cambiar = () => {
+      const salida = tachada.animate(
+        { opacity: [1, 0], transform: ['translateY(0)', 'translateY(-0.4em)'] },
+        { duration: 260, easing: 'ease-in', fill: 'forwards' }
+      );
+      salida.onfinish = () => {
+        actual = (actual + 1) % frases.length;
+        palabra.textContent = frases[actual];
+        salida.cancel();
+        tachada.animate(
+          { opacity: [0, 1], transform: ['translateY(0.4em)', 'translateY(0)'] },
+          { duration: 450, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+        raya.animate(
+          { clipPath: ['inset(-20px 100% -20px -10px)', 'inset(-20px -10px -20px -10px)'] },
+          { duration: 550, delay: 400, easing: 'cubic-bezier(0.45, 0.05, 0.35, 1)', fill: 'backwards' }
+        );
+      };
+    };
+
+    // Solo corre mientras el titular se ve y la persona no pidió menos movimiento.
+    const ajustar = () => {
+      clearInterval(reloj);
+      if (aLaVista && !document.hidden && !quieto.matches) reloj = window.setInterval(cambiar, 2800);
+    };
+
+    new IntersectionObserver(([entrada]) => {
+      aLaVista = entrada.isIntersecting;
+      ajustar();
+    }).observe(tachada.closest('h1') ?? tachada);
+    document.addEventListener('visibilitychange', ajustar);
+    quieto.addEventListener('change', ajustar);
+  }
+</script>
+
 <style>
   .portada {
     position: relative;
     overflow: hidden;
-  }
-
-  .veta {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
   }
 
   .reparto {
@@ -112,12 +151,14 @@ const turno = [
   h1 {
     font-family: var(--letra-cartel);
     font-weight: 400;
-    font-size: clamp(42px, 13.4vw, 54px);
+    font-size: clamp(36px, 13.4vw, 54px);
     line-height: 1.12;
   }
 
+  /* En una sola línea: así la página no salta cuando cambia la frase. */
   .antes {
     color: var(--tenue);
+    white-space: nowrap;
   }
 
   h1 s {
@@ -317,7 +358,7 @@ const turno = [
     .linea {
       display: block;
       position: relative;
-      background: var(--panel);
+      background: var(--lapiz) var(--panel);
       border-block: 1px solid var(--linea);
     }
 

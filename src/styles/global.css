@@ -17,6 +17,10 @@
   --aviso-fondo: #3A2618;
   --tornillo: #4A4030;
 
+  /* Tramas sutiles: puntos sobre el negro y trazos de lápiz sobre el carmelita. */
+  --puntos: radial-gradient(rgba(241, 241, 239, 0.14) 1px, transparent 1.5px);
+  --lapiz: repeating-linear-gradient(135deg, transparent 0 9px, rgba(232, 163, 61, 0.063) 9px 10px);
+
   /* La libreta */
   --papel: #F8F5EC;
   --papel-tinta: #171717;
@@ -51,8 +55,9 @@ body {
   font-family: var(--letra);
   font-size: 1rem;
   line-height: 1.5;
+  min-height: 100vh;
   color: var(--tinta);
-  background: var(--fondo);
+  background: var(--puntos) 0 0 / 22px 22px var(--fondo);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;

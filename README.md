@@ -36,7 +36,7 @@ src/
 ├── components/
 │   ├── sections/      # Una por sección de la página, en el orden de index.astro
 │   ├── pantallas/     # Las pantallas de la app que salen dentro de los teléfonos
-│   └── *.astro        # Piezas comunes: Papel, Trazo, Telefono, Fila, Icono, Tornillos
+│   └── *.astro        # Piezas comunes: Papel, Trazo, Telefono, Fila, Icono, Marca, Tornillos
 ├── data/
 │   └── sitio.ts       # WhatsApp, Telegram, enlaces y peso de los instaladores
 ├── lib/
