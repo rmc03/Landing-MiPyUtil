@@ -3,10 +3,10 @@
 // el USD y, al lado, su valor en CUP.
 //
 // Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de
-// elTOQUE. La tasa la sirve la función pública `tasa-publica` de Supabase
-// (ver supabase/functions/tasa-publica). El HTML ya trae los precios en USD;
-// el script de abajo añade los montos en CUP cuando llega la tasa. Si la tasa
-// no llega o está vieja, esos montos desaparecen y se manda a WhatsApp.
+// elTOQUE (ver lib/tasa.ts). El HTML ya trae los precios en USD; el script de
+// abajo añade los montos en CUP cuando llega la tasa. Si la tasa no llega o
+// está vieja, esos montos desaparecen y se manda a WhatsApp.
+// El anual se paga con tarjeta en USD: esa vista no lleva CUP.
 //
 // Mensual y anual viven los dos en el HTML; el selector solo cambia
 // `data-billing` en la sección y el CSS muestra uno u otro.
@@ -15,6 +15,7 @@ import Papel from '../Papel.astro';
 import Tornillos from '../Tornillos.astro';
 import PaginaWeb from './PaginaWeb.astro';
 import { WHATSAPP_NUMERO, enlaceWhatsApp } from '../../data/sitio';
+import { HORAS_TASA_VIEJA, TASA_URL } from '../../lib/tasa';
 
 // Límites: tabla `planes` de Supabase. Si cambian allí, hay que cambiarlos aquí.
 const planes = [
@@ -31,14 +32,10 @@ const limites = (p: (typeof planes)[number]) => [
   ['Sucursales', p.sucursales ? `Hasta ${p.sucursales}` : 'No incluye']
 ];
 
-// Lo que se ahorra el primer año pagando anual: 1.er mes + 11 meses − anual.
-const ahorro = (p: (typeof planes)[number]) => p.intro + 11 * p.mes - p.anio;
-
-// Función pública de Supabase (solo lectura): devuelve el dólar de elTOQUE y su antigüedad.
-const TASA_URL =
-  import.meta.env.PUBLIC_TASA_URL ?? 'https://sqnrvtwrvgxszkxuuyjb.supabase.co/functions/v1/tasa-publica';
-// Pasadas estas horas sin actualizarse, la landing oculta los montos en CUP.
-const HORAS_TASA_VIEJA = 24;
+// Lo que cuesta un año pagando mes a mes (1.er mes + 11) y lo que se ahorra con
+// el anual. Son las cifras del primer año; desde el segundo el ahorro es $1 mayor.
+const mesAMes = (p: (typeof planes)[number]) => p.intro + 11 * p.mes;
+const ahorro = (p: (typeof planes)[number]) => mesAMes(p) - p.anio;
 
 const pasos = [
   { titulo: 'Elige tu plan', texto: 'Se abre WhatsApp con el plan ya escrito.' },
@@ -77,13 +74,16 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
           </button>
         </div>
 
-        <p class="tasa-nota" aria-live="polite">
+        <p class="tasa-nota solo-anual">
+          <Icono nombre="tarjeta" color="var(--acento)" />
+          <span>El anual se paga en USD, con tarjeta Clásica.</span>
+        </p>
+        <p class="tasa-nota solo-mensual" aria-live="polite">
           <Icono nombre="cambio" color="var(--acento)" />
           <span>
             <span class="tasa-cargando">Consultando la tasa de hoy…</span>
             <span class="tasa-lista">
-              <span class="solo-mensual">Pagas en CUP al cambio de elTOQUE:</span>
-              <span class="solo-anual">El anual se paga en USD. El CUP es de referencia:</span>{' '}
+              Pagas en CUP al cambio de elTOQUE:{' '}
               <strong>1 USD = <span class="tasa-valor"></span> CUP</strong>, actualizada <time class="tasa-hora"></time>
             </span>
             <span class="tasa-sin">Pagas en CUP al cambio del día. Te damos la tasa por WhatsApp.</span>
@@ -100,12 +100,12 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
             <h3>{p.nombre}</h3>
 
             {p.gratis ? (
-              <div class="precio">
+              <div class="precio precio--gratis">
                 <div class="fila fila--intro">
                   <span class="fila__etiqueta">Para siempre</span>
                   <div class="fila__valores"><strong class="grande">Gratis</strong></div>
                 </div>
-                <div class="fila fila--luego fila--de-mas">
+                <div class="fila fila--luego fila--de-mas solo-mensual">
                   <span class="fila__etiqueta">Cada mes</span>
                   <div class="fila__valores">
                     <span class="usd"><strong>$0</strong><span>USD</span></span>
@@ -138,15 +138,14 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
                     <span class="fila__etiqueta">Un pago al año</span>
                     <div class="fila__valores">
                       <span class="usd"><strong>${p.anio}</strong><span>USD / año</span></span>
-                      <span class="cup-hoy" data-usd={p.anio}>≈ <b class="cup-num"></b> CUP</span>
                     </div>
                   </div>
-                  <div class="fila fila--luego">
-                    <span class="fila__etiqueta">Ahorras el primer año</span>
-                    <div class="fila__valores">
-                      <span class="usd"><strong>${ahorro(p)}</strong><span>USD</span></span>
-                      <span class="cup-hoy" data-usd={ahorro(p)}>≈ <b class="cup-num"></b> CUP</span>
-                    </div>
+                  <div class="talon">
+                    <p>
+                      <span class="talon__etiqueta">Ahorras al año</span>
+                      <span class="talon__cifra"><strong>${ahorro(p)}</strong> USD</span>
+                    </p>
+                    <p class="talon__antes">mes a mes<span class="solo-lectores"> serían</span> <s>${mesAMes(p)}</s></p>
                   </div>
                   <p class="pago"><Icono nombre="tarjeta" tam={13} color="var(--acento)" />Tarjeta Clásica (USD)</p>
                 </div>
@@ -336,10 +335,11 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
   }
 
   .plan {
+    --relleno: 20px;
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding: var(--relleno);
     background: var(--placa);
     border: 1px solid var(--linea);
     border-radius: 6px;
@@ -457,6 +457,80 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
 
   .precios[data-tasa-estado='sin-tasa'] :global(.cup-hoy) {
     display: none;
+  }
+
+  /* El talón del ahorro: de lado a lado de la tarjeta, con sus dos muescas. */
+  .talon {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 16px calc(-1 * var(--relleno)) 0;
+    padding: 14px var(--relleno);
+    background: #2B2517;
+    border-block: 1.5px dashed #6A5B3A;
+    white-space: nowrap;
+  }
+
+  .talon::before,
+  .talon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: var(--fondo);
+  }
+
+  .talon::before {
+    left: -10px;
+  }
+
+  .talon::after {
+    right: -10px;
+  }
+
+  .talon__etiqueta {
+    display: block;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 700;
+  }
+
+  .talon__cifra {
+    display: block;
+    color: var(--exito);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .talon__cifra strong {
+    margin-right: 2px;
+    font-family: var(--letra-cartel);
+    font-size: 42px;
+    line-height: 48px;
+    font-weight: 400;
+  }
+
+  .talon__antes {
+    padding-bottom: 4px;
+    color: var(--tenue);
+    font-size: 12px;
+    line-height: 17px;
+    text-align: right;
+  }
+
+  .talon__antes s {
+    display: block;
+    color: var(--tinta);
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 700;
+    text-decoration-color: var(--aviso);
+    text-decoration-thickness: 2px;
   }
 
   /* Cómo se paga (o, en el Gratuito, que no cuesta nada). */
@@ -600,6 +674,11 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
     .fila--de-mas {
       display: block;
     }
+
+    /* En anual, lo que ocupa el talón en las otras: así los límites quedan a la par. */
+    .precios[data-billing='annual'] .precio--gratis {
+      padding-bottom: 111px;
+    }
   }
 
   @media (min-width: 48rem) {
@@ -650,7 +729,7 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
     }
 
     .plan {
-      padding: 24px;
+      --relleno: 24px;
     }
 
     .sello {
@@ -669,102 +748,7 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
 </style>
 
 <script>
-  interface Tasa {
-    usd: number;
-    tomadaEn: string;
-    edadSeg: number;
-    recibidoMs: number;
-  }
-
-  const CLAVE_CACHE = 'mipyutil:tasa-usd';
-  // Una tasa guardada en el navegador se reutiliza este tiempo sin volver a pedirla.
-  const VIGENCIA_CACHE_MS = 10 * 60 * 1000;
-  const ESPERA_MAX_MS = 4000;
-
-  // Monto con separador de miles "." y coma decimal, sin redondear: solo se
-  // limpia el error de coma flotante a centavos (2266.5 sale "2.266,5").
-  const formatoMonto = (n: number): string => {
-    const [entera, decimales] = (Math.round(n * 100) / 100).toFixed(2).split('.');
-    const miles = entera.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    const dec = decimales.replace(/0+$/, '');
-    return dec ? `${miles},${dec}` : miles;
-  };
-
-  // Fecha y hora de Cuba a partir del instante que manda el servidor: no depende
-  // del reloj del teléfono, que en Cuba suele estar mal puesto.
-  const textoHora = (iso: string): string =>
-    new Intl.DateTimeFormat('es', {
-      timeZone: 'America/Havana',
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    }).format(new Date(iso));
-
-  const validar = (x: any): Tasa | null => {
-    const usd = Number(x?.usd);
-    const edadSeg = Number(x?.edadSeg);
-    const recibidoMs = Number(x?.recibidoMs);
-    if (!Number.isFinite(usd) || usd <= 0) return null;
-    if (!Number.isFinite(edadSeg) || edadSeg < 0 || !Number.isFinite(recibidoMs)) return null;
-    if (typeof x?.tomadaEn !== 'string' || Number.isNaN(Date.parse(x.tomadaEn))) return null;
-    return { usd, tomadaEn: x.tomadaEn, edadSeg, recibidoMs };
-  };
-
-  const leerCache = (): Tasa | null => {
-    try {
-      const crudo = localStorage.getItem(CLAVE_CACHE);
-      return crudo ? validar(JSON.parse(crudo)) : null;
-    } catch {
-      return null;
-    }
-  };
-
-  // Antigüedad de la tasa: la que calculó el servidor al responder, más lo que
-  // pasó desde entonces en este navegador (diferencia de relojes propios, válida
-  // aunque la fecha del teléfono esté mal).
-  const edadActualSeg = (t: Tasa): number => t.edadSeg + Math.max(0, (Date.now() - t.recibidoMs) / 1000);
-
-  const pedirTasa = async (url: string): Promise<Tasa | null> => {
-    const controlador = new AbortController();
-    const temporizador = setTimeout(() => controlador.abort(), ESPERA_MAX_MS);
-    try {
-      const res = await fetch(url, { signal: controlador.signal });
-      if (!res.ok) return null;
-      const cuerpo = await res.json();
-      const tasa = validar({
-        usd: cuerpo?.usd,
-        tomadaEn: cuerpo?.tomada_en,
-        edadSeg: cuerpo?.edad_seg,
-        recibidoMs: Date.now()
-      });
-      if (tasa) {
-        try {
-          localStorage.setItem(CLAVE_CACHE, JSON.stringify(tasa));
-        } catch {
-          /* sin almacenamiento: se pide de nuevo la próxima vez */
-        }
-      }
-      return tasa;
-    } catch {
-      return null;
-    } finally {
-      clearTimeout(temporizador);
-    }
-  };
-
-  // Tasa fresca de la caché local si la hay; si no, la pide. Si la consulta falla
-  // devuelve la última guardada (aunque sea vieja) para que quien decide sea la
-  // regla de antigüedad máxima, no la red.
-  const obtenerTasa = async (url: string): Promise<Tasa | null> => {
-    const guardada = leerCache();
-    if (guardada) {
-      const transcurrido = Date.now() - guardada.recibidoMs;
-      if (transcurrido >= 0 && transcurrido < VIGENCIA_CACHE_MS) return guardada;
-    }
-    return (await pedirTasa(url)) ?? guardada;
-  };
+  import { formatoMonto, tasaVigente, textoHora, type Tasa } from '../../lib/tasa';
 
   document.addEventListener('DOMContentLoaded', () => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -786,7 +770,7 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
     const valorTasa = seccion.querySelector<HTMLElement>('.tasa-valor');
     const horaTasa = seccion.querySelector<HTMLTimeElement>('.tasa-hora');
 
-    // Solo hay tasa cuando es reciente; si no, la página queda en USD y WhatsApp.
+    // Sin tasa reciente la página queda en USD y WhatsApp.
     let tasa: Tasa | null = null;
     let cambiando = false;
 
@@ -811,8 +795,7 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
     };
 
     const aplicarTasa = (nueva: Tasa | null) => {
-      const vigente = nueva !== null && edadActualSeg(nueva) <= maxEdadSeg;
-      tasa = vigente ? nueva : null;
+      tasa = nueva;
       seccion.dataset.tasaEstado = tasa ? 'listo' : 'sin-tasa';
 
       if (tasa) {
@@ -830,10 +813,7 @@ const mensajeMensual = (nombre: string, intro: number, mes: number) =>
       actualizarEnlaces();
     };
 
-    const consultarTasa = async () => {
-      if (!tasaUrl) return aplicarTasa(null);
-      aplicarTasa(await obtenerTasa(tasaUrl));
-    };
+    const consultarTasa = async () => aplicarTasa(await tasaVigente(tasaUrl, maxEdadSeg));
 
     consultarTasa();
 

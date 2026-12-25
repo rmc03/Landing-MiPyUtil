@@ -1,0 +1,319 @@
+---
+// Una tarjeta por equipo, las tres con el mismo peso: cabecera, botón principal
+// y, debajo, la ayuda propia de ese equipo.
+import Icono from '../Icono.astro';
+import { INSTALADORES, VISUAL_CPP, WEB_APP, WHATSAPP } from '../../data/sitio';
+---
+
+<section id="descarga" class="descargas">
+  <div class="contenedor">
+    <div class="columna ancho">
+      <h2>Ponla en tu equipo.</h2>
+      <p class="bajada">Empiezas gratis. Elige dónde la vas a usar.</p>
+
+      <div class="equipos">
+        <article class="equipo">
+          <header>
+            <span class="icono"><Icono nombre="movil" tam={28} color="var(--fondo)" /></span>
+            <div>
+              <h3>Android</h3>
+              <p>Para la mayoría de los móviles</p>
+            </div>
+          </header>
+          <div class="principal">
+            <p class="detalle">{INSTALADORES.android.peso} · Android 8 o más</p>
+            <a class="boton boton--primario boton--sello" href={INSTALADORES.android.url}>
+              <Icono nombre="descarga" tam={21} grosor={2.5} />Descargar APK
+            </a>
+          </div>
+          <div class="ayuda">
+            <p class="ayuda__titulo"><span>Android universal</span><span>{INSTALADORES.universal.peso}</span></p>
+            <p>Para móviles de <strong>32 bits</strong>, de gama baja o antiguos (como el Tecno Spark Go 1S). Si la de arriba te da «Error de análisis», usa esta.</p>
+            <a class="enlace" href={INSTALADORES.universal.url}>Descargar universal</a>
+          </div>
+        </article>
+
+        <article class="equipo">
+          <header>
+            <span class="icono"><Icono nombre="subir" tam={28} color="var(--fondo)" /></span>
+            <div>
+              <h3>iPhone</h3>
+              <p>Con la Versión Web</p>
+            </div>
+          </header>
+          <div class="principal">
+            <p class="detalle">Se abre en Safari, sin instalar nada</p>
+            <a class="boton boton--primario boton--sello" href={WEB_APP} target="_blank" rel="noopener noreferrer">
+              <Icono nombre="globo" tam={21} grosor={2.3} />Abrir Versión Web
+            </a>
+          </div>
+          <div class="ayuda">
+            <p class="ayuda__titulo"><span>Déjala a mano</span></p>
+            <ol>
+              <li><span aria-hidden="true">1</span><p>En Safari, toca <strong>Compartir</strong>.</p></li>
+              <li><span aria-hidden="true">2</span><p>Elige <strong>Añadir a pantalla de inicio</strong>.</p></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="equipo">
+          <header>
+            <span class="icono"><Icono nombre="monitor" tam={28} color="var(--fondo)" /></span>
+            <div>
+              <h3>Windows</h3>
+              <p>Para la computadora del negocio</p>
+            </div>
+          </header>
+          <div class="principal">
+            <p class="detalle">{INSTALADORES.windows.peso} · Windows 10 u 11</p>
+            <a class="boton boton--primario boton--sello" href={INSTALADORES.windows.url}>
+              <Icono nombre="descarga" tam={21} grosor={2.5} />Descargar instalador
+            </a>
+          </div>
+          <div class="ayuda">
+            <p class="ayuda__titulo"><span>¿Da error al abrirla?</span></p>
+            <p>Le falta <strong>Microsoft Visual C++</strong>. Instálalo y vuelve a abrirla.</p>
+            <a class="enlace" href={VISUAL_CPP}>Descargar Visual C++ de Microsoft</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="boton guardar">
+          <Icono nombre="compartir" tam={19} grosor={2.3} color="var(--acento)" />
+          <span class="guardar__texto" aria-live="polite">Guardar para después</span>
+        </button>
+        <a class="enlace" href={WHATSAPP} target="_blank" rel="noopener noreferrer">Pregúntanos por WhatsApp</a>
+      </div>
+      <p class="zapya">¿Alguien cerca ya la tiene? Que te pase la de Android por Zapya.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Compartir (o copiar) la dirección para descargar con calma o pasarla a otro.
+  const boton = document.querySelector<HTMLButtonElement>('.guardar');
+  const texto = boton?.querySelector<HTMLElement>('.guardar__texto');
+  const URL_SITIO = 'https://mipyutil.vercel.app';
+
+  boton?.addEventListener('click', async () => {
+    if (!texto) return;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'MiPyUtil', url: URL_SITIO });
+        texto.textContent = 'Enlace compartido';
+      } else {
+        await navigator.clipboard.writeText(URL_SITIO);
+        texto.textContent = 'Enlace copiado';
+      }
+    } catch (error) {
+      // Si la persona cierra el menú de compartir no hay nada que avisar.
+      if ((error as DOMException)?.name !== 'AbortError') texto.textContent = 'mipyutil.vercel.app';
+    }
+  });
+</script>
+
+<style>
+  .descargas {
+    padding: 44px 0 48px;
+    background: var(--panel);
+    border-top: 1px solid var(--linea);
+  }
+
+  h2 {
+    font-family: var(--letra-cartel);
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1.12;
+  }
+
+  .equipos {
+    display: grid;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .equipo {
+    display: flex;
+    flex-direction: column;
+    background: var(--placa);
+    border: 1.5px solid var(--acento);
+    border-radius: 6px;
+    box-shadow: var(--sello);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 20px 0;
+  }
+
+  .icono {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    background: var(--acento);
+  }
+
+  h3 {
+    font-family: var(--letra-cartel);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1.15;
+  }
+
+  header p {
+    color: var(--tenue);
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .principal {
+    padding: 16px 20px 24px;
+  }
+
+  .detalle {
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .principal .boton {
+    margin-right: 4px;
+    padding-inline: 12px;
+  }
+
+  .ayuda {
+    flex: 1;
+    padding: 14px 20px 12px;
+    border-top: 1.5px dashed var(--linea-fuerte);
+    border-radius: 0 0 5px 5px;
+    background: #1D1A14;
+    color: var(--tenue);
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+
+  .ayuda__titulo {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .ayuda__titulo span + span {
+    color: var(--tenue);
+  }
+
+  .ayuda strong {
+    color: var(--tinta);
+  }
+
+  .ayuda .enlace {
+    justify-content: flex-start;
+    font-size: 14px;
+    text-decoration: underline;
+  }
+
+  ol {
+    display: grid;
+    gap: 10px;
+    margin: 10px 0 8px;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  li > span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--acento);
+    border-radius: 4px;
+    color: var(--acento);
+    font-weight: 800;
+  }
+
+  .acciones {
+    margin-top: 28px;
+  }
+
+  .guardar {
+    width: 100%;
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .acciones .enlace {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .zapya {
+    margin-top: 6px;
+    color: var(--tenue);
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .descargas {
+      padding: 80px 0;
+    }
+
+    .acciones {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .guardar {
+      width: auto;
+      min-width: 280px;
+    }
+
+    .acciones .enlace {
+      width: auto;
+      margin-top: 0;
+    }
+
+    .zapya {
+      text-align: left;
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .ancho {
+      max-width: none;
+    }
+
+    .equipos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr;
+      gap: 0 20px;
+      margin-top: 36px;
+    }
+
+    /* Las cabeceras, los botones y las ayudas quedan a la misma altura. */
+    .equipo {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+</style>

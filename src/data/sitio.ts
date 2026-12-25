@@ -14,4 +14,7 @@ export const INSTALADORES = {
   windows: { url: `${DESCARGAS}/MiPyUtil-Setup.exe`, peso: '20 MB' }
 };
 
+// Librería de Microsoft que Windows necesita si la app da error al abrir.
+export const VISUAL_CPP = 'https://aka.ms/vc14/vc_redist.x64.exe';
+
 export const enlaceWhatsApp = (mensaje: string): string => `${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;

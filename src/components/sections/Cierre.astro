@@ -1,107 +1,365 @@
 ---
-import Icono from '../Icono.astro';
+// El cierre regala algo útil: a cuánto vender hoy lo que se compra en dólares.
+// Sin JavaScript no hay calculadora; quedan el título y el botón.
 import Papel from '../Papel.astro';
 import Trazo from '../Trazo.astro';
-import { INSTALADORES } from '../../data/sitio';
+import { HORAS_TASA_VIEJA, TASA_URL } from '../../lib/tasa';
+
+const subidas = [0, 10, 20];
+const metas = [20, 30, 50];
 ---
 
-<section id="descarga" class="cierre">
+<section id="calculadora" class="cierre" data-tasa-url={TASA_URL} data-tasa-max-horas={HORAS_TASA_VIEJA}>
+  <noscript><style is:inline>.calculadora { display: none !important; }</style></noscript>
   <div class="contenedor">
-    <div class="columna reparto">
-      <div class="hoja">
-        <Papel ancho={270} giro={-2.5}>
-          <div class="renglon">para mañana:</div>
-          <div class="renglon"><Trazo tipo="tachado">comprar libreta nueva</Trazo></div>
-        </Papel>
+    <div class="columna ancho">
+      <h2>¿El dólar se comió tu ganancia?</h2>
+      <p class="bajada">Pruébalo con un producto tuyo que compras en dólares.</p>
+
+      <div class="calculadora">
+        <div class="datos">
+          <label>
+            <span>Te costó (USD)</span>
+            <input name="costo" type="text" inputmode="decimal" autocomplete="off" value="2" />
+          </label>
+          <label>
+            <span>Lo vendes a (CUP)</span>
+            <input name="venta" type="text" inputmode="decimal" autocomplete="off" placeholder="—" />
+          </label>
+          <label>
+            <span>Dólar hoy (CUP)</span>
+            <input name="tasa" type="text" inputmode="decimal" autocomplete="off" placeholder="—" />
+          </label>
+          <p class="origen" aria-live="polite">Buscando la tasa de hoy…</p>
+          <div class="chips chips--subida" role="group" aria-label="Si el dólar sube">
+            <span>¿Y si sube?</span>
+            {subidas.map((s) => (
+              <button type="button" data-sube={s} aria-pressed={s === 0 ? 'true' : 'false'}>{s ? `+${s} %` : 'Hoy'}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="resultado" aria-live="polite">
+          <Papel ancho={420} giro={-1.2} class="hoja">
+            <div class="renglon par"><span>reponerlo me cuesta</span><span data-repone>—</span></div>
+            <div class="renglon par"><span>lo vendo a</span><span data-vendo>—</span></div>
+            <div class="renglon">&nbsp;</div>
+            <div class="renglon par saldo">
+              <span data-verbo>gano</span>
+              <Trazo tipo="circulo"><span data-saldo>—</span></Trazo>
+            </div>
+            <div class="renglon">&nbsp;</div>
+          </Papel>
+
+          <div class="chips" role="group" aria-label="Cuánto quieres ganar">
+            <span>Para ganar</span>
+            {metas.map((m) => (
+              <button type="button" data-meta={m} aria-pressed={m === 30 ? 'true' : 'false'}>{m} %</button>
+            ))}
+          </div>
+          <p class="sobre">sobre lo que te cuesta, véndelo a</p>
+          <p class="precio"><span data-precio>—</span> CUP</p>
+        </div>
       </div>
-      <div class="bajar">
-        <h2>Cuadra hoy sin libreta.</h2>
-        <a class="boton boton--primario boton--sello descargar" href={INSTALADORES.android.url}>
-          <Icono nombre="descarga" tam={21} grosor={2.5} />Descargar
-        </a>
-        <p class="nota">{INSTALADORES.android.peso}, Android 8 o más.</p>
-        <p class="otros">
-          <a class="enlace" href={INSTALADORES.universal.url}>APK universal, {INSTALADORES.universal.peso}</a>
-          <a class="enlace" href={INSTALADORES.windows.url}>Windows, {INSTALADORES.windows.peso}</a>
-        </p>
-        <p class="nota">¿Te sale «Error de análisis»? Usa la universal.</p>
+
+      <div class="final">
+        <p>La app lo hace con todos tus productos a la vez: <strong>«Revisar precios»</strong> te avisa cuando el dólar se comió tu ganancia y los actualiza, con vista previa y con deshacer.</p>
+        <a class="boton boton--primario boton--sello" href="#descarga">Descargar gratis</a>
       </div>
+      <p class="despedida">para mañana: <s>comprar libreta nueva</s></p>
     </div>
   </div>
 </section>
 
+<script>
+  import { formatoMonto, tasaVigente, textoHora } from '../../lib/tasa';
+
+  // Acepta "2,5" y "2.5"; los grupos de tres cifras ("1.100", "1,100") son miles.
+  const leer = (texto: string): number | null => {
+    let limpio = texto.replace(/\s/g, '');
+    const miles = limpio.match(/^([1-9]\d{0,2}(?:([.,])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d+))?$/);
+    if (miles) limpio = miles[1].replace(/[.,]/g, '') + (miles[3] ? `.${miles[3]}` : '');
+    else limpio = limpio.replace(',', '.');
+    const n = Number(limpio);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+
+  const seccion = document.querySelector<HTMLElement>('#calculadora');
+  if (seccion) {
+    const uno = <T extends HTMLElement>(selector: string) => seccion.querySelector<T>(selector)!;
+    const costo = uno<HTMLInputElement>('input[name="costo"]');
+    const venta = uno<HTMLInputElement>('input[name="venta"]');
+    const tasa = uno<HTMLInputElement>('input[name="tasa"]');
+    let sube = 0;
+    let meta = 30;
+    // Lo que la persona ya escribió no se vuelve a rellenar.
+    let ventaEscrita = false;
+    let tasaEscrita = false;
+
+    const mostrar = (selector: string, texto: string) => {
+      const el = uno(selector);
+      if (el.textContent !== texto) el.textContent = texto;
+    };
+
+    const calcular = () => {
+      const c = leer(costo.value);
+      const t = leer(tasa.value);
+      const v = leer(venta.value);
+      const repone = c && t ? c * t * (1 + sube / 100) : null;
+      const saldo = repone !== null && v ? Math.round(v) - Math.round(repone) : null;
+
+      mostrar('[data-repone]', repone !== null ? formatoMonto(Math.round(repone)) : '—');
+      mostrar('[data-vendo]', v ? formatoMonto(Math.round(v)) : '—');
+      mostrar('[data-verbo]', saldo !== null && saldo < 0 ? 'pierdo' : 'gano');
+      mostrar('[data-saldo]', saldo !== null ? formatoMonto(Math.abs(saldo)) : '—');
+      // El precio sugerido se redondea hacia arriba a 5 CUP.
+      mostrar('[data-precio]', repone !== null ? formatoMonto(Math.ceil((repone * (1 + meta / 100)) / 5 - 1e-9) * 5) : '—');
+      uno('.saldo').classList.toggle('saldo--pierde', saldo !== null && saldo < 0);
+    };
+
+    costo.addEventListener('input', calcular);
+    venta.addEventListener('input', () => {
+      ventaEscrita = true;
+      calcular();
+    });
+    tasa.addEventListener('input', () => {
+      tasaEscrita = true;
+      mostrar('.origen', 'Calculando con tu tasa.');
+      calcular();
+    });
+
+    const botones = (atributo: 'sube' | 'meta', elegir: (valor: number) => void) => {
+      const grupo = Array.from(seccion.querySelectorAll<HTMLButtonElement>(`button[data-${atributo}]`));
+      grupo.forEach((boton) => {
+        boton.addEventListener('click', () => {
+          grupo.forEach((otro) => otro.setAttribute('aria-pressed', String(otro === boton)));
+          elegir(Number(boton.dataset[atributo]));
+          calcular();
+        });
+      });
+    };
+    botones('sube', (valor) => (sube = valor));
+    botones('meta', (valor) => (meta = valor));
+
+    const traerTasa = async () => {
+      const maxEdadSeg = Number(seccion.dataset.tasaMaxHoras ?? 24) * 3600;
+      const nueva = await tasaVigente(seccion.dataset.tasaUrl ?? '', maxEdadSeg);
+      if (tasaEscrita) return;
+      if (!nueva) {
+        tasa.value = '';
+        mostrar('.origen', 'No pudimos traer la tasa de hoy: escribe la tuya.');
+      } else {
+        tasa.value = formatoMonto(nueva.usd);
+        mostrar('.origen', `Tasa de elTOQUE · ${textoHora(nueva.tomadaEn)} · Puedes poner la tuya`);
+        // Ejemplo de partida: un precio que hoy gana alrededor de un 10 %.
+        const c = leer(costo.value);
+        if (!ventaEscrita && c) venta.value = formatoMonto(Math.round((c * nueva.usd * 1.1) / 50) * 50);
+      }
+      calcular();
+    };
+
+    traerTasa();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') traerTasa();
+    });
+  }
+</script>
+
 <style>
   .cierre {
     overflow: hidden;
-    padding: 40px 0;
-    background: var(--panel);
+    padding: 44px 0 40px;
     border-top: 1px solid var(--linea);
-  }
-
-  .hoja {
-    padding-left: 6px;
+    font-variant-numeric: tabular-nums;
   }
 
   h2 {
-    margin-top: 28px;
     font-family: var(--letra-cartel);
     font-weight: 400;
-    font-size: 48px;
-    line-height: 1.1;
+    font-size: 44px;
+    line-height: 1.12;
     text-wrap: balance;
   }
 
-  .descargar {
-    margin: 22px 4px 0 0;
+  .calculadora {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 24px;
   }
 
-  .nota {
-    margin-top: 16px;
-    color: var(--tenue);
-    font-size: 13.5px;
-    line-height: 20px;
-    text-align: center;
+  .datos {
+    padding: 18px 16px;
+    background: var(--placa);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
   }
 
-  .otros {
+  label span {
+    min-width: 0;
+  }
+
+  label {
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  label + label {
+    margin-top: 12px;
+  }
+
+  input {
+    width: 132px;
+    min-height: 48px;
+    padding: 8px 12px;
+    background: var(--fondo);
+    color: var(--tinta);
+    border: 1.5px solid var(--linea-fuerte);
+    border-radius: 4px;
+    font: 800 20px var(--letra);
+    text-align: right;
+  }
+
+  input[name='tasa'] {
+    color: var(--acento);
+    border-color: var(--acento);
+  }
+
+  input:focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  .origen {
+    margin-top: 8px;
+    color: var(--tenue);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+
+  .chips {
+    display: flex;
     flex-wrap: wrap;
-    column-gap: 22px;
-    margin-top: 4px;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .chips--subida {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--linea-fuerte);
+  }
+
+  .chips button {
+    min-width: 58px;
+    min-height: 44px;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--tinta);
+    border: 1.5px solid var(--linea-fuerte);
+    border-radius: 4px;
+    font: 800 14px var(--letra);
+    cursor: pointer;
+  }
+
+  .chips button[aria-pressed='true'] {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--fondo);
+  }
+
+  .resultado :global(.hoja) {
+    margin-bottom: 26px;
+  }
+
+  .par {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .saldo {
+    padding-right: 14px;
+    font-size: 34px;
+  }
+
+  .saldo--pierde {
+    color: var(--papel-rojo);
+  }
+
+  .sobre {
+    margin-top: 10px;
+    color: var(--tenue);
     font-size: 14px;
   }
 
-  .otros a {
-    font-weight: 400;
-    text-decoration: underline;
+  .precio {
+    color: var(--acento);
+    font-family: var(--letra-cartel);
+    font-size: 52px;
+    line-height: 1.16;
   }
 
-  .otros + .nota {
-    margin-top: 0;
+  .final {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--linea);
   }
 
-  @media (min-width: 62rem) {
+  .final .boton {
+    margin: 18px 4px 0 0;
+  }
+
+  .despedida {
+    margin-top: 30px;
+    font-family: var(--letra-mano);
+    font-size: clamp(22px, 6.4vw, 30px);
+    line-height: 34px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .despedida s {
+    text-decoration-color: var(--aviso);
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 48rem) {
     .cierre {
-      padding: 88px 0;
+      padding: 80px 0 56px;
     }
 
-    .reparto {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 64px;
-      align-items: center;
-      max-width: 920px;
+    .ancho {
+      max-width: 960px;
     }
 
-    .hoja {
+    .calculadora {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      align-items: start;
+      margin-top: 32px;
+    }
+
+    .final {
       display: flex;
-      justify-content: center;
+      align-items: center;
+      gap: 32px;
     }
 
-    h2 {
+    .final p {
+      flex: 1;
+    }
+
+    .final .boton {
+      min-width: 260px;
       margin-top: 0;
-      font-size: 60px;
     }
   }
 </style>

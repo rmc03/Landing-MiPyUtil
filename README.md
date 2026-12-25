@@ -39,6 +39,8 @@ src/
 │   └── *.astro        # Piezas comunes: Papel, Trazo, Telefono, Fila, Icono, Tornillos
 ├── data/
 │   └── sitio.ts       # WhatsApp, Telegram, enlaces y peso de los instaladores
+├── lib/
+│   └── tasa.ts        # La tasa del dólar, para los precios y la calculadora
 ├── layouts/
 │   └── Layout.astro   # Cabecera, pie y meta etiquetas
 ├── pages/
@@ -60,7 +62,7 @@ supabase/
 
 Los teléfonos están dibujados con HTML y CSS, sin capturas de pantalla, para que la página cargue rápido con datos móviles. Si la app cambia una pantalla, se edita su componente en `pantallas/`.
 
-Las direcciones `#precios`, `#pagina-web`, `#descarga`, `#turno` y `#antes` se enlazan desde fuera (la app usa `#precios`): no las cambies.
+Las direcciones `#precios`, `#pagina-web`, `#descarga` y `#turno` se enlazan desde fuera (la app usa `#precios`): no las cambies.
 
 ## Identidad visual
 
@@ -88,7 +90,7 @@ Los precios y límites están en el array `planes` de `src/components/sections/P
 
 ## Precios y tasa de cambio
 
-Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de elTOQUE. El plan anual se paga en USD con Tarjeta Clásica; su monto en CUP se muestra como referencia.
+Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de elTOQUE. El plan anual se paga en USD con Tarjeta Clásica y se muestra solo en USD.
 
 La tasa sale de la función pública `tasa-publica` del proyecto MiPyUtil en Supabase. Lee la última fila de `tasas_cambio`, que `tasa-cambio` (pg_cron, cada hora) llena desde elTOQUE, y devuelve solo el dólar y su antigüedad. La landing no llama a elTOQUE ni lleva su token.
 
@@ -99,10 +101,10 @@ GET https://sqnrvtwrvgxszkxuuyjb.supabase.co/functions/v1/tasa-publica
 
 Cómo se comporta la página:
 
-- El HTML ya trae los precios en USD. Al cargar, un script consulta la tasa y añade el equivalente en CUP junto a cada precio (`USD × tasa`, sin redondear), también en el anual y en la página web.
+- El HTML ya trae los precios en USD. Al cargar, un script consulta la tasa y añade el equivalente en CUP junto a cada precio (`USD × tasa`, sin redondear) en los planes mensuales y en la página web.
 - Una línea junto al selector mensual/anual muestra la tasa y la hora de Cuba de la última actualización, y los botones de WhatsApp incluyen los precios y la tasa que vio el visitante.
-- Cada plan muestra dos filas de precio (1.er mes y luego cada mes) con el USD a la izquierda y el CUP a la derecha. Mensual y anual viven los dos en el HTML y el selector solo cambia `data-billing` en la sección.
-- Si la consulta falla, tarda más de 4 s o la tasa tiene más de `HORAS_TASA_VIEJA` horas (24, en `Precios.astro`), los montos en CUP desaparecen y se manda a WhatsApp.
+- Cada plan mensual muestra dos filas de precio (1.er mes y luego cada mes) con el USD a la izquierda y el CUP a la derecha; el anual, su precio y el talón con lo que se ahorra. Mensual y anual viven los dos en el HTML y el selector solo cambia `data-billing` en la sección.
+- Si la consulta falla, tarda más de 4 s o la tasa tiene más de `HORAS_TASA_VIEJA` horas (24, en `lib/tasa.ts`), los montos en CUP desaparecen y se manda a WhatsApp. La calculadora del final deja la tasa en blanco para que la escriba la persona.
 - La tasa se guarda 10 minutos en `localStorage`, así que no hay una consulta por cada visita.
 
 La URL se puede cambiar con la variable `PUBLIC_TASA_URL`. `supabase/functions/tasa-publica/index.ts` es una copia de la función desplegada: si la cambias, despliégala también en Supabase. Solo permite leerla desde `https://mipyutil.vercel.app`, `http://localhost:4321` y las vistas previas de Vercel del equipo (`ORIGENES_PERMITIDOS` y `PREVIEWS_VERCEL`); si el dominio o el equipo de Vercel cambian hay que actualizarlos ahí y redesplegar.
