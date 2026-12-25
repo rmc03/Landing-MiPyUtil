@@ -45,14 +45,11 @@ const turno = [
             <Icono nombre="telegram" tam={22} grosor={2.1} color="var(--acento)" />Canal de Telegram
           </a>
         </div>
-        <div class="nota">
-          <ul aria-label="Disponible para">
-            <li><Icono nombre="movil" tam={16} color="var(--acento)" />Android</li>
-            <li><Icono nombre="subir" tam={16} color="var(--acento)" />iPhone</li>
-            <li><Icono nombre="monitor" tam={16} color="var(--acento)" />Windows</li>
-          </ul>
-          <p>Gratis para empezar.</p>
-        </div>
+        <ul class="nota" aria-label="Disponible para">
+          <li><Icono nombre="movil" tam={16} color="var(--acento)" />Android</li>
+          <li><Icono nombre="subir" tam={16} color="var(--acento)" />iPhone</li>
+          <li><Icono nombre="monitor" tam={16} color="var(--acento)" />Windows</li>
+        </ul>
       </div>
 
       <div class="visual">
@@ -172,21 +169,16 @@ const turno = [
   }
 
   .nota {
-    margin-top: 16px;
-    color: var(--tenue);
-    font-size: 13.5px;
-    line-height: 20px;
-    text-align: center;
-  }
-
-  .nota ul {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px 20px;
-    margin-bottom: 4px;
+    margin-top: 16px;
     list-style: none;
+    color: var(--tenue);
+    font-size: 13.5px;
     font-weight: 700;
+    line-height: 20px;
   }
 
   .nota li {
@@ -287,14 +279,10 @@ const turno = [
     }
 
     .nota {
+      justify-content: flex-start;
       margin-top: 24px;
       font-size: 15px;
       line-height: 23px;
-      text-align: left;
-    }
-
-    .nota ul {
-      justify-content: flex-start;
     }
 
     .visual {

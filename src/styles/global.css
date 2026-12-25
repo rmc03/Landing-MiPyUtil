@@ -80,6 +80,17 @@ section[id] {
   scroll-margin-top: 60px;
 }
 
+/* «Inicio» sube hasta arriba del todo, no deja el titular bajo la barra. */
+#contenido {
+  scroll-margin-top: 90px;
+}
+
+@media (min-width: 48rem) {
+  section[id] {
+    scroll-margin-top: 76px;
+  }
+}
+
 /* === MAQUETA === */
 .contenedor {
   width: 100%;
