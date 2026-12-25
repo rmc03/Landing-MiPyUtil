@@ -21,10 +21,13 @@ interface Precio {
   como?: string;
 }
 
+// Lo que se paga con Tarjeta Clásica es en USD: va sin conversión a CUP.
+const CLASICA = 'Tarjeta Clásica';
+
 const conEstilos: Precio[] = [
   { concepto: 'Cada mes', usd: 1 },
-  { concepto: 'Un año', usd: 10, regalo: '2 meses gratis', como: 'Tarjeta Clásica' },
-  { concepto: 'Pago único', usd: 20, como: 'Tarjeta Clásica' }
+  { concepto: 'Un año', usd: 10, regalo: '2 meses gratis', como: CLASICA },
+  { concepto: 'Pago único', usd: 20, como: CLASICA }
 ];
 
 const aMedida: Precio[] = [
@@ -69,7 +72,7 @@ const aMedida: Precio[] = [
             </dt>
             <dd>
               <span class="usd"><strong>${f.usd}</strong><span>USD</span></span>
-              <span class="cup-hoy" data-usd={f.usd}>≈ <b class="cup-num"></b> CUP</span>
+              {f.como !== CLASICA && <span class="cup-hoy" data-usd={f.usd}>≈ <b class="cup-num"></b> CUP</span>}
             </dd>
           </div>
         ))}

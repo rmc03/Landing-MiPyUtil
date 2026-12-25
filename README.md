@@ -90,7 +90,7 @@ Los precios y límites están en el array `planes` de `src/components/sections/P
 
 ## Precios y tasa de cambio
 
-Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de elTOQUE. El plan anual se paga en USD con Tarjeta Clásica y se muestra solo en USD.
+Los planes mensuales cuestan en USD y se pueden pagar en CUP al cambio de elTOQUE. Todo lo que se paga con Tarjeta Clásica (el plan anual, y el año y el pago único de la página web) se muestra solo en USD.
 
 La tasa sale de la función pública `tasa-publica` del proyecto MiPyUtil en Supabase. Lee la última fila de `tasas_cambio`, que `tasa-cambio` (pg_cron, cada hora) llena desde elTOQUE, y devuelve solo el dólar y su antigüedad. La landing no llama a elTOQUE ni lleva su token.
 
