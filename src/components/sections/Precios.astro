@@ -13,6 +13,7 @@
 // Mensual y anual viven los dos en el HTML; el toggle solo cambia
 // `data-billing` en la sección y el CSS muestra uno u otro.
 import Button from '../ui/Button.astro';
+import PreciosPaginaWeb from './PreciosPaginaWeb.astro';
 
 const plans = [
   {
@@ -265,6 +266,8 @@ const mensajeMensual = (nombre: string, intro: string | null, precio: string | n
         ))}
       </ol>
     </div>
+
+    <PreciosPaginaWeb whatsapp={WHATSAPP_NUMBER} />
 
     <p class="sr-only" id="precios-estado" aria-live="polite"></p>
   </div>
