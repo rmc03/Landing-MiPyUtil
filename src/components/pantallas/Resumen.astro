@@ -13,7 +13,7 @@ interface Props {
   hora="7:40"
   ancho={280}
   class={Astro.props.class}
-  etiqueta="Pantalla de Resumen de MiPyUtil. Vendiste hoy 22,400 pesos en 42 ventas. Efectivo 18,650 y transferencia 3,750. Te quedan 7,428."
+  etiqueta="Pantalla de Resumen de MiPyUtil. Vendiste hoy 22,400 pesos en 42 ventas. Efectivo 18,650 y transferencia 3,750. Ganaste 7,428."
 >
   <div class="tel__pestanas"><span class="activa">Hoy</span><span>Semana</span><span>Mes</span></div>
   <div class="tel__caja">
@@ -28,7 +28,7 @@ interface Props {
     <Fila signo="−" concepto="Lo que costó" monto="$13,180" />
     <Fila signo="−" concepto="Pagos al equipo" monto="$1,792" />
     <div class="tel__doble"></div>
-    <Fila signo="=" concepto="Te quedan" monto="$7,428" total exito />
+    <Fila signo="=" concepto="Ganaste" monto="$7,428" total exito />
   </div>
   <div class="aviso">
     <Icono nombre="alerta" color="var(--aviso)" />
