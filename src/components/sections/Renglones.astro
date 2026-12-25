@@ -52,16 +52,158 @@ const casos = [
 </section>
 
 <script>
-  const botones = Array.from(document.querySelectorAll<HTMLButtonElement>('.caso'));
-  const partes = Array.from(document.querySelectorAll<HTMLElement>('[data-respuesta], [data-pantalla]'));
+  // Al tocar un renglón se rodea a bolígrafo y su pantalla entra contando el caso.
+  // Sin JavaScript, o con «reducir movimiento», todo aparece quieto.
+  const seccion = document.querySelector<HTMLElement>('.renglones')!;
+  const botones = Array.from(seccion.querySelectorAll<HTMLButtonElement>('.caso'));
+  const partes = Array.from(seccion.querySelectorAll<HTMLElement>('[data-respuesta], [data-pantalla]'));
+  const pantallas = seccion.querySelector<HTMLElement>('.pantallas')!;
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const SUAVE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const REBOTE = 'cubic-bezier(0.34, 1.45, 0.64, 1)';
+  const SUBE = [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }];
+
+  let enMarcha: Animation[] = [];
+  let tanda = 0;
+
+  /** Entrada: hasta que le toca, la pieza se queda en el primer cuadro. */
+  function entra(el: Element | null, cuadros: Keyframe[], delay: number, duration = 480, easing = SUAVE) {
+    if (el) enMarcha.push(el.animate(cuadros, { delay, duration, easing, fill: 'backwards' }));
+  }
+
+  /** Gesto sobre algo que ya está: no lo toca hasta que le llega la hora. */
+  function gesto(el: Element | null, cuadros: Keyframe[], delay: number, duration = 420) {
+    if (el) enMarcha.push(el.animate(cuadros, { delay, duration, easing: 'ease-in-out' }));
+  }
+
+  /** El monto sube desde cero, como si la app acabara de sumar. */
+  function contar(el: HTMLElement | null, delay: number, duration: number) {
+    if (!el) return;
+    const final = (el.dataset.final ??= el.textContent ?? '');
+    const total = Number(final.replace(/\D/g, ''));
+    const mia = tanda;
+    let inicio = 0;
+    el.textContent = '$0';
+    const paso = (ahora: number) => {
+      if (mia !== tanda) return;
+      inicio ||= ahora + delay;
+      const p = Math.min(1, Math.max(0, (ahora - inicio) / duration));
+      el.textContent = p === 1 ? final : `$${Math.round(total * (1 - (1 - p) ** 3)).toLocaleString('en-US')}`;
+      if (p < 1) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+
+  /** Dibuja el círculo rojo de una pasada. */
+  function rodear(boton: HTMLElement) {
+    const trazo = boton.querySelector<SVGPathElement>('.trazo--circulo path');
+    const caja = trazo?.ownerSVGElement?.getBoundingClientRect();
+    if (!trazo || !caja || quieto.matches) return;
+    // Con `non-scaling-stroke` los guiones se miden en píxeles de pantalla.
+    const largo = trazo.getTotalLength();
+    let px = 0;
+    let antes = trazo.getPointAtLength(0);
+    for (let i = 1; i <= 60; i++) {
+      const punto = trazo.getPointAtLength((largo * i) / 60);
+      px += Math.hypot(((punto.x - antes.x) * caja.width) / 100, ((punto.y - antes.y) * caja.height) / 40);
+      antes = punto;
+    }
+    const total = px * 1.04;
+    const guion = `${total} ${total}`;
+    trazo.animate(
+      [{ strokeDasharray: guion, strokeDashoffset: total }, { strokeDasharray: guion, strokeDashoffset: 0 }],
+      { duration: 560, easing: 'cubic-bezier(0.45, 0.05, 0.35, 1)' }
+    );
+    boton.querySelector('.caso__flecha')?.animate(
+      [{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'none' }],
+      { duration: 460, easing: 'ease-in-out' }
+    );
+  }
+
+  function animar(id: string) {
+    tanda++;
+    enMarcha.forEach((a) => a.cancel());
+    enMarcha = [];
+    seccion.querySelectorAll<HTMLElement>('[data-final]').forEach((el) => (el.textContent = el.dataset.final ?? ''));
+    if (quieto.matches) return;
+
+    const pantalla = seccion.querySelector<HTMLElement>(`[data-pantalla="${id}"]`)!;
+    const uno = (selector: string) => pantalla.querySelector<HTMLElement>(selector);
+    const todos = (selector: string) => pantalla.querySelectorAll<HTMLElement>(selector);
+
+    entra(seccion.querySelector(`[data-respuesta="${id}"]`), SUBE, 0, 420);
+    // Cada bloque entra un poco después del anterior.
+    todos('.tel__fija > :not(.cuerpo), .tel__caja > :not(.tornillo), .cuerpo > :not(.sms):not(.alarma):not(.apunte):not(.acciones)')
+      .forEach((el, i) => entra(el, SUBE, i * 60));
+
+    if (id === 'sms') {
+      contar(uno('.total b'), 250, 600);
+      // Llega el mensaje y, al compararlo, salta el aviso.
+      entra(uno('.sms'), [{ opacity: 0, transform: 'translateY(-26px) scale(0.92)' }, { opacity: 1, transform: 'none' }], 700, 520, REBOTE);
+      entra(uno('.alarma'), [{ opacity: 0, transform: 'scale(0.84)' }, { opacity: 1, transform: 'none' }], 1250, 440, REBOTE);
+      gesto(uno('.alarma'), [0, -7, 6, -4, 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), 1690, 460);
+      entra(uno('.acciones'), SUBE, 1500);
+    } else if (id === 'dolar') {
+      // Los precios nuevos caen uno detrás de otro.
+      todos('.cambio b').forEach((el, i) =>
+        entra(el, [
+          { opacity: 0, transform: 'scale(0.4)', color: '#E8A33D' },
+          { opacity: 1, transform: 'scale(1.28)', color: '#E8A33D', offset: 0.6 },
+          { opacity: 1, transform: 'none' }
+        ], 620 + i * 170, 560, 'ease-out')
+      );
+      gesto(uno('.aplicar'), [{ transform: 'none' }, { transform: 'scale(1.07)' }, { transform: 'none' }], 1700);
+    } else if (id === 'fiado') {
+      contar(uno('.deuda'), 200, 900);
+      todos('.apunte').forEach((el, i) =>
+        entra(el, [{ opacity: 0, transform: 'translateX(32px)' }, { opacity: 1, transform: 'none' }], 620 + i * 200)
+      );
+      entra(uno('.acciones'), SUBE, 1250);
+      gesto(uno('.tel__boton--acento'), [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], 1800);
+    } else {
+      contar(uno('.tel__grande b'), 150, 950);
+      contar(uno('.cf--total .cf__monto'), 750, 800);
+      gesto(uno('.cf--total'), [
+        { transform: 'none', backgroundColor: 'rgba(232, 163, 61, 0)' },
+        { transform: 'scale(1.06)', backgroundColor: 'rgba(232, 163, 61, 0.24)' },
+        { transform: 'none', backgroundColor: 'rgba(232, 163, 61, 0)' }
+      ], 1550, 700);
+    }
+  }
+
+  // La primera pantalla se anima cuando el teléfono asoma, no antes.
+  let ojo: IntersectionObserver | undefined;
+  const destapar = () => {
+    ojo?.disconnect();
+    pantallas.classList.remove('por-ver');
+  };
+
+  if ('IntersectionObserver' in window && !quieto.matches) {
+    pantallas.classList.add('por-ver');
+    ojo = new IntersectionObserver(
+      (vistas) => {
+        if (!vistas.some((v) => v.isIntersecting)) return;
+        destapar();
+        const actual = botones.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+        rodear(actual);
+        animar(actual.dataset.caso!);
+      },
+      { threshold: 0.2 }
+    );
+    ojo.observe(pantallas);
+  }
 
   botones.forEach((boton) => {
     boton.addEventListener('click', () => {
-      const elegido = boton.dataset.caso;
+      const elegido = boton.dataset.caso!;
       botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
       partes.forEach((parte) => {
         parte.hidden = (parte.dataset.respuesta ?? parte.dataset.pantalla) !== elegido;
       });
+      destapar();
+      rodear(boton);
+      animar(elegido);
     });
   });
 </script>
@@ -100,12 +242,30 @@ const casos = [
     line-height: 30px;
     text-align: left;
     cursor: pointer;
+    user-select: none;
+  }
+
+  /* Al tocar no se encoge el renglón entero, solo lo escrito. */
+  .caso:active {
+    transform: none;
+  }
+
+  .caso__texto {
+    transition: transform 140ms ease;
+  }
+
+  .caso:active .caso__texto {
+    transform: translateX(3px) scale(0.97);
   }
 
   .caso__flecha {
     display: flex;
     align-items: center;
     height: 30px;
+  }
+
+  .caso[aria-pressed='true'] .caso__flecha {
+    color: var(--papel-rojo);
   }
 
   /* El círculo rojo marca el renglón elegido. */
@@ -133,6 +293,11 @@ const casos = [
 
   .pantalla[hidden] {
     display: none;
+  }
+
+  /* Hasta que el teléfono asoma, su pantalla espera en blanco. */
+  .pantallas.por-ver :global(.tel__fija > *) {
+    opacity: 0;
   }
 
   @media (min-width: 48rem) {

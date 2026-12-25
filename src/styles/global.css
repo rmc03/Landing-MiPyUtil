@@ -41,6 +41,8 @@
 }
 
 html {
+  /* Sin el destello azul del navegador al tocar: cada control responde con lo suyo. */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   background: var(--fondo);
 }
@@ -187,6 +189,13 @@ section[id] {
 .boton--sello:active {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--tinta);
+}
+
+/* Al tocar, el control se hunde un poco. */
+button:active,
+summary:active,
+.boton:not(.boton--sello):active {
+  transform: scale(0.97);
 }
 
 /* Enlace de texto con área de toque cómoda. */
