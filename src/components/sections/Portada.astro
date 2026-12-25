@@ -42,10 +42,14 @@ const turno = [
             <Icono nombre="globo" tam={22} grosor={2.3} color="var(--acento)" />Versión Web
           </a>
         </div>
-        <p class="nota">
-          Vende aunque se vaya la luz.<br />
-          {INSTALADORES.android.peso}, Android 8+, gratis hasta 50 productos.<span class="solo-ancho"> También para Windows.</span>
-        </p>
+        <div class="nota">
+          <ul aria-label="Disponible para">
+            <li><Icono nombre="movil" tam={16} color="var(--acento)" />Android</li>
+            <li><Icono nombre="subir" tam={16} color="var(--acento)" />iPhone</li>
+            <li><Icono nombre="monitor" tam={16} color="var(--acento)" />Windows</li>
+          </ul>
+          <p>Gratis para empezar.</p>
+        </div>
       </div>
 
       <div class="visual">
@@ -165,8 +169,20 @@ const turno = [
     text-align: center;
   }
 
-  .solo-ancho {
-    display: none;
+  .nota ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 20px;
+    margin-bottom: 4px;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .nota li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .visual {
@@ -262,8 +278,8 @@ const turno = [
       text-align: left;
     }
 
-    .solo-ancho {
-      display: inline;
+    .nota ul {
+      justify-content: flex-start;
     }
 
     .visual {
