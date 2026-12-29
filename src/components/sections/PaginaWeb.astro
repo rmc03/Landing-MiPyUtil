@@ -82,32 +82,16 @@ const PRIMERO_A_MEDIDA = { usd: 6, clasica: 5 };
       <h3>Diseño personalizado</h3>
       <div class="talon">
         <p class="cuando">1.<sup>er</sup> mes, con tu diseño incluido</p>
-        <div class="talon__precios">
-          <p class="primero">
-            <span class="usd"><strong>${PRIMERO_A_MEDIDA.usd}</strong><span>USD</span></span>
-            <span class="cup-hoy" data-usd={PRIMERO_A_MEDIDA.usd}>≈ <b class="cup-num"></b> CUP</span>
-          </p>
-          <p class="con-clasica">o <b>${PRIMERO_A_MEDIDA.clasica}</b> USD<span>con Clásica</span></p>
-        </div>
+        <p class="primero">
+          <span class="usd"><strong>${PRIMERO_A_MEDIDA.usd}</strong><span>USD</span></span>
+          <span class="cup-hoy" data-usd={PRIMERO_A_MEDIDA.usd}>≈ <b class="cup-num"></b> CUP</span>
+        </p>
+        <p class="con-clasica">o <b>${PRIMERO_A_MEDIDA.clasica}</b> USD por Clásica</p>
       </div>
       <p class="sigue">Después, igual que con nuestros estilos</p>
-      <dl class="despues">
-        <div>
-          <dt>Cada mes</dt>
-          <dd class="usd"><strong>${MES}</strong><span>USD</span></dd>
-          <dd class="nota"><span class="cup-hoy" data-usd={MES}>≈ <b class="cup-num"></b> CUP</span></dd>
-        </div>
-        {UNA_VEZ.map((f) => (
-          <div>
-            <dt>{f.concepto}</dt>
-            <dd class="usd"><strong>${f.usd}</strong><span>USD</span></dd>
-            <dd class="nota">Tarjeta Clásica</dd>
-          </div>
-        ))}
-      </dl>
       <div class="accion">
         <a class="boton" href={enlaceWhatsApp('Hola, quiero un diseño personalizado para la página web de mi negocio en MiPyUtil.')} target="_blank" rel="noopener noreferrer">
-          <Icono nombre="whatsapp" />Pedir mi diseño
+          <Icono nombre="whatsapp" />Pedir por WhatsApp
         </a>
       </div>
     </article>
@@ -254,7 +238,7 @@ const PRIMERO_A_MEDIDA = { usd: 6, clasica: 5 };
     gap: 4px;
   }
 
-  .oferta dl .usd strong {
+  .una-vez .usd strong {
     font-size: clamp(19px, 7cqi, 22px);
   }
 
@@ -324,80 +308,21 @@ const PRIMERO_A_MEDIDA = { usd: 6, clasica: 5 };
     right: -10px;
   }
 
-  .talon__precios {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 2px 8px;
-  }
-
   .con-clasica {
-    margin-left: auto;
     color: var(--tenue);
-    font-size: clamp(11px, 3.8cqi, 12px);
-    line-height: 17px;
+    font-size: 15px;
+    line-height: 24px;
     font-weight: 700;
-    text-align: right;
-    white-space: nowrap;
   }
 
   .con-clasica b {
     color: var(--tinta);
-    font-size: clamp(16px, 6.3cqi, 20px);
+    font-size: 20px;
     font-weight: 800;
-  }
-
-  .con-clasica span {
-    display: block;
   }
 
   .oferta--medida .sigue {
     margin-top: 12px;
-  }
-
-  /* Las tres formas de seguir pagando, en columnas. */
-  .despues {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
-    column-gap: 8px;
-    margin-top: 6px;
-  }
-
-  .despues > div {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .despues > div + div {
-    padding-left: clamp(8px, 3cqi, 12px);
-    border-left: 1px dashed var(--linea-fuerte);
-  }
-
-  /* El precio arriba y su nombre debajo (en el HTML el nombre va primero). */
-  .despues .usd {
-    order: -1;
-  }
-
-  .despues dt {
-    color: var(--tinta);
-    font-size: clamp(11.5px, 4.1cqi, 13px);
-    line-height: 18px;
-  }
-
-  .nota {
-    color: var(--tenue);
-    font-size: clamp(10.5px, 3.8cqi, 12px);
-    line-height: 17px;
-    font-weight: 600;
-  }
-
-  .oferta .nota .cup-hoy,
-  .oferta .nota .cup-hoy b {
-    color: inherit;
-    font-size: inherit;
-    font-weight: inherit;
   }
 
   .accion {
