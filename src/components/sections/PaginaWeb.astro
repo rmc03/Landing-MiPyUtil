@@ -19,6 +19,8 @@ interface Precio {
   usd: number;
   regalo?: string;
   como?: string;
+  // La otra forma de pagar la fila de arriba, con Tarjeta Clásica: va solo en USD.
+  oConClasica?: boolean;
 }
 
 // Lo que se paga con Tarjeta Clásica es en USD: va sin conversión a CUP.
@@ -31,7 +33,8 @@ const conEstilos: Precio[] = [
 ];
 
 const aMedida: Precio[] = [
-  { concepto: 'El diseño', usd: 3, como: 'Una vez, al pedirlo' },
+  { concepto: 'El diseño', usd: 6, como: 'En CUP al cambio. Una vez, al pedirlo' },
+  { concepto: 'O con Tarjeta Clásica', usd: 5, oConClasica: true },
   { concepto: 'Luego, cada mes', usd: 1 }
 ];
 ---
@@ -88,15 +91,15 @@ const aMedida: Precio[] = [
       <Tornillos />
       <h3>A tu medida</h3>
       <dl>
-        {aMedida.map((f) => (
-          <div>
+        {aMedida.map((f, i) => (
+          <div class:list={{ 'con-alternativa': aMedida[i + 1]?.oConClasica, alternativa: f.oConClasica }}>
             <dt>
               {f.concepto}
               {f.como && <span class="como">{f.como}</span>}
             </dt>
             <dd>
               <span class="usd"><strong>${f.usd}</strong><span>USD</span></span>
-              <span class="cup-hoy" data-usd={f.usd}>≈ <b class="cup-num"></b> CUP</span>
+              {!f.oConClasica && <span class="cup-hoy" data-usd={f.usd}>≈ <b class="cup-num"></b> CUP</span>}
             </dd>
           </div>
         ))}
@@ -204,6 +207,16 @@ const aMedida: Precio[] = [
     gap: 2px 12px;
     padding: 14px 0;
     border-bottom: 1px dashed var(--linea-fuerte);
+  }
+
+  /* Las dos formas de pagar el diseño van juntas, sin raya entre ellas. */
+  dl > .con-alternativa {
+    padding-bottom: 4px;
+    border-bottom: 0;
+  }
+
+  dl > .alternativa {
+    padding-top: 4px;
   }
 
   dt {
