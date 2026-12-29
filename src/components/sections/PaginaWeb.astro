@@ -89,7 +89,7 @@ const aMedida: Precio[] = [
 
     <article class="oferta oferta--medida">
       <Tornillos />
-      <h3>A tu medida</h3>
+      <h3>Diseño por encargo</h3>
       <dl>
         {aMedida.map((f, i) => (
           <div class:list={{ 'con-alternativa': aMedida[i + 1]?.oConClasica, alternativa: f.oConClasica }}>
@@ -106,7 +106,7 @@ const aMedida: Precio[] = [
       </dl>
       <p class="explica">Nos cuentas por WhatsApp cómo es tu negocio y qué quieres que se vea.</p>
       <div class="accion">
-        <a class="boton" href={enlaceWhatsApp('Hola, quiero un diseño a mi medida para la página web de mi negocio en MiPyUtil.')} target="_blank" rel="noopener noreferrer">
+        <a class="boton" href={enlaceWhatsApp('Hola, quiero encargar un diseño para la página web de mi negocio en MiPyUtil.')} target="_blank" rel="noopener noreferrer">
           <Icono nombre="whatsapp" />Pedir mi diseño
         </a>
       </div>
