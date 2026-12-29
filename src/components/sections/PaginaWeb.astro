@@ -352,6 +352,47 @@ const PRIMERO_A_MEDIDA = { usd: 6, clasica: 5 };
     h3 {
       font-size: 20px;
     }
+
+    /* Las dos tarjetas miden lo mismo: en la del diseño personalizado, el
+       talón ocupa lo que sobra y el primer precio va grande y al centro. */
+    .oferta--medida .talon {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .oferta--medida .primero {
+      justify-content: center;
+    }
+
+    .oferta .talon .primero .usd strong {
+      font-size: 56px;
+    }
+
+    .oferta .talon .primero .cup-hoy {
+      font-size: 17px;
+    }
+
+    .oferta .talon .primero .cup-hoy b {
+      font-size: 26px;
+    }
+
+    .con-clasica {
+      font-size: 17px;
+      line-height: 28px;
+    }
+
+    .con-clasica b {
+      font-size: 24px;
+    }
+
+    .oferta--medida .sigue {
+      text-align: center;
+    }
   }
 
   @media (min-width: 64rem) {
