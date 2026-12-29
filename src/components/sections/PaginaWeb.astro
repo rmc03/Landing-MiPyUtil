@@ -33,8 +33,8 @@ const conEstilos: Precio[] = [
 ];
 
 const aMedida: Precio[] = [
-  { concepto: 'El diseño', usd: 6, como: 'En CUP al cambio. Una vez, al pedirlo' },
-  { concepto: 'O con Tarjeta Clásica', usd: 5, oConClasica: true },
+  { concepto: 'El diseño', usd: 6 },
+  { concepto: 'O por Clásica', usd: 5, oConClasica: true },
   { concepto: 'Luego, cada mes', usd: 1 }
 ];
 ---
@@ -87,7 +87,7 @@ const aMedida: Precio[] = [
       </div>
     </article>
 
-    <article class="oferta">
+    <article class="oferta oferta--medida">
       <Tornillos />
       <h3>A tu medida</h3>
       <dl>
@@ -217,6 +217,43 @@ const aMedida: Precio[] = [
 
   dl > .alternativa {
     padding-top: 4px;
+  }
+
+  /* Cada precio en una sola línea: en la tarjeta angosta, letras y cifras encogen. */
+  .oferta--medida {
+    container-type: inline-size;
+  }
+
+  .oferta--medida dl > div {
+    column-gap: 8px;
+  }
+
+  .oferta--medida dt {
+    font-size: clamp(12.5px, 4.8cqi, 15px);
+  }
+
+  .oferta--medida dd {
+    column-gap: clamp(6px, 2.6cqi, 10px);
+  }
+
+  .oferta--medida .usd {
+    gap: 3px;
+  }
+
+  .oferta--medida .usd strong {
+    font-size: clamp(19px, 7.6cqi, 24px);
+  }
+
+  .oferta--medida .usd span {
+    font-size: clamp(11px, 4.2cqi, 13px);
+  }
+
+  .oferta--medida .cup-hoy {
+    font-size: clamp(12px, 4.8cqi, 15px);
+  }
+
+  .oferta--medida .cup-hoy b {
+    font-size: clamp(14px, 5.6cqi, 17px);
   }
 
   dt {
